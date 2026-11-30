@@ -358,6 +358,14 @@ Facilitator: their own organizations; Advisers and students get SYS-01 for Chat 
 - Upload messages: "Logo saved.", "Cover photo saved.", the backend's four messages, and the hint "JPEG, PNG or
   WebP, up to 2 MB. A new picture is saved at once and replaces the old one."
 
+## Deploying on Vercel (1 Dec)
+The web app is the `web` service of the repository-root `vercel.json`: `npm ci`, then
+`EXPO_PUBLIC_API_URL=/ npx expo export --platform web`, served from `dist` with every unknown path answered by
+`index.html` (deep links such as `/admin/events/{id}` work on reload). `EXPO_PUBLIC_API_URL=/` makes the app call
+`/api/...` on its own address, where Vercel routes to the backend. Steps: `DEPLOY_VERCEL.md` at the repository root.
+Checked with a local imitation of that routing (same-origin `/api`, SPA fallback): the 4B, upload and 3B
+click-throughs pass (90 checks). For Expo Go, set `EXPO_PUBLIC_API_URL` to the deployed address in `.env`.
+
 ## Open
 - Nothing open in the app itself. The decisions still worth confirming are in FINAL_SUMMARY.md.
 

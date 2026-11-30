@@ -72,6 +72,32 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!--
+        Tests: load Mockito as a Java agent at JVM start instead of letting it attach itself at runtime.
+        Newer JDKs (21+) warn about self-attaching and JDK 26 refuses it, which stopped the Spring context of
+        SecurityRoutingTest. The dependency plugin's "properties" goal makes ${org.mockito:mockito-core:jar}
+        point at the Mockito jar in your local Maven repository. net.bytebuddy.experimental lets Mockito's
+        Byte Buddy read class files of JDKs newer than it knows. Harmless on Java 17 and 21.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>mockito-agent-path</id>
+            <goals>
+              <goal>properties</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <argLine>-javaagent:${org.mockito:mockito-core:jar} -Dnet.bytebuddy.experimental=true -Xshare:off</argLine>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 </project>

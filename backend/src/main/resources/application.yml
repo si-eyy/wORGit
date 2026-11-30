@@ -38,6 +38,7 @@ worgit:
     max-failures: 5                     # ASSUMED: per user id + client IP
     window: 15m                         # ASSUMED
   cors:
+    # comma-separated; exact origins or patterns, e.g. https://worgit.vercel.app,https://worgit-*.vercel.app
     allowed-origins: ${WORGIT_CORS_ORIGINS:http://localhost:8081,http://localhost:19006}   # ASSUMED (Expo web dev)
   storage:
     # Logo and cover uploads (AD-03) go to Supabase Storage. Leave url or service-key empty and uploads are

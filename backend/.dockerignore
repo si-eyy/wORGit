@@ -1,0 +1,8 @@
+# never put local secrets, build output or account scripts in the image
+target/
+.idea/
+*.iml
+.env
+.worgit-local.json
+scripts/
+*.sql

@@ -158,6 +158,14 @@ One-time setup in the Supabase dashboard (nothing to send me):
    skip; uploads then answer "Uploads are not set up yet."
    Without the script, set `WORGIT_STORAGE_URL`, `WORGIT_STORAGE_KEY` and optionally `WORGIT_STORAGE_BUCKET`.
 
+## Deploying on Vercel (1 Dec)
+The backend runs on Vercel's Container runtime from `Dockerfile` (Maven build with Java 21, tests skipped, port 80),
+behind the same address as the web app: the repository-root `vercel.json` sends `/api/*` here. Steps, environment
+variables and limits: `DEPLOY_VERCEL.md` at the repository root. `.dockerignore` keeps `.worgit-local.json`, the
+SQL scripts and `target/` out of the image. CORS now accepts origin patterns (for preview URLs such as
+`https://worgit-*.vercel.app`); exact origins work as before. ASSUMED: Java 21 in the image; production uses the
+Supabase transaction pooler with `prepareThreshold=0`.
+
 ## Run
 1. Run the SQL files in order: `db/worgit_schema_empty.sql`, `worgit_seed_required.sql`,
    `db/avatar_catalog.sql`, `worgit_seed_organizations.sql`, `worgit_accounts.sql`.
@@ -334,3 +342,7 @@ unknown organization, storage not set up, storage refusing, database failure cle
 were run on PostgreSQL 16. Not yet run: the real `mvn test` (the controller, the exception handler and the Supabase
 client have not been compiled against the real Spring here: Maven Central is blocked in my workspace), and an
 upload against your bucket.
+Real `mvn test` on the owner's machine (1 Dec, Oracle JDK 26): everything compiled against the real Spring,
+including the upload controller, the exception handler and the Supabase client; 218 of 226 tests passed. The 8
+SecurityRoutingTest errors were Mockito failing to self-attach to a JDK 26 VM (not the app code); `pom.xml` now loads
+Mockito as a Java agent for the tests. Run `mvn test` again to confirm.
