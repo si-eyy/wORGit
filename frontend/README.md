@@ -1,4 +1,4 @@
-# wORGit app (slices 2, 3A to 3C and 4A: shell, redesign, avatars, every student screen, staff management)
+# wORGit app (slices 2, 3A to 3C, 4A and 4B: shell, redesign, avatars, every student screen, every staff screen)
 
 Expo SDK 58 (React Native 0.88, Expo Router, TypeScript): one codebase for Android, iOS and web.
 It talks to the Spring Boot backend in `worgit-backend` (slices 1A to 1D).
@@ -283,6 +283,58 @@ No backend change: the slice 1B and 1D staff endpoints as they are. What each ro
   summary.", "Choose an organization above to record a payment.", "Check the fields marked in red."
 - Approve and Reject do not ask first (the spec asks for confirmations on Leave, Remove and Delete only).
 
+## Slice 4B: Chat Moderation, Events and the staff My Profile (AD-08 to AD-12)
+No backend change: the slice 1C and 1D endpoints as they are. System Administrator: everything here;
+Facilitator: their own organizations; Advisers and students get SYS-01 for Chat Moderation and Events.
+
+| Screen | File | Endpoints |
+|---|---|---|
+| AD-08 Chat Moderation | `app/admin/chat-moderation.tsx` | `GET /api/admin/chats`, `GET /chats/{roomId}/messages?before=`, `DELETE /chats/messages/{id}` |
+| AD-09 Events | `app/admin/events.tsx` | `GET /events?orgId=` |
+| AD-10 Create event | `app/admin/events/new.tsx` | `POST /events` |
+| AD-11 Event detail | `app/admin/events/[eventId].tsx` | `GET` and `DELETE /events/{id}`, `POST` and `DELETE .../participants`, `PUT .../attendance`, `POST .../certificates` and `.../certificates/{studentId}`, `GET /certificates/{id}` (View) |
+| AD-12 My Profile | `app/admin/profile.tsx`, `components/password-card.tsx` | `GET` and `PUT /profile`, `POST /profile/password` |
+
+- **AD-08**: "Room: Developers Guild (organization)  Change" (System Admin: Lobby, the five interest rooms and
+  every organization room) or "Organization: ...  Change" (Facilitator, p40). Direct messages are never listed.
+  Time / Sender / Message, oldest first like the room, "Show older messages" for earlier pages. Message text is
+  shown as plain text, never as HTML. Delete is your delete icon; it asks first and says the message is removed
+  for everyone and cannot be undone. Empty room: "No messages in this room." (p46).
+- **AD-09**: Title / Organization / Date / People / Certificates / Open, newest first, an organization filter when
+  there are several, Create event. Empty: "No events yet. Create your first event." (p46).
+- **AD-10**: Title, Organization (fixed when there is only one), Date (YYYY-MM-DD), Description; Save event /
+  Cancel. Title required, title and description up to 250 characters, a real date (past dates allowed, as the
+  backend allows). After saving, the new event opens. No edit mode (spec section 4).
+- **AD-11**: tabs Participants and attendance / Certificates (p35, p36).
+  - "Member  Role: Attendee  Add": only members of the event's organization who are not added yet.
+  - Attended is a Yes / No switch per row; changes are counted ("1 unsaved change") and Save attendance sends
+    only the changed rows. Saving Yes can award the First Event / 5 / 10 badges (backend).
+  - Remove (delete icon) asks first; someone with a certificate cannot be removed and stays Yes (backend rules).
+  - Certificates: View (opens the printable certificate), Generate, or Not eligible; Generate for all attendees
+    reports what was created and uses the spec's sentence for anyone absent: "Sam Perez has no recorded
+    attendance, so no certificate was created." Generating waits until attendance is saved.
+  - Delete event: the delete icon next to the tabs, only while allowed (up to 3 days before the date, your rule);
+    it shows "Can be deleted until ..." and asks first. An event with certificates is refused by the backend.
+- **AD-12**: tabs Profile / Security (p37). Admin ID, Role and Managed organizations are greyed and read-only
+  ("All organizations" for the System Admin); Display name (1-30) and Save update the sidebar at once. Security
+  is the same card as the student's (current password + new password of 8+). Facilitators and Advisers also
+  pick their avatar here; the System Administrator has none.
+- `DataTable` can now show a corner icon without other row buttons (the message Delete).
+
+### ASSUMED in slice 4B
+- Chat Moderation opens on the first room in the chat list order (Lobby for the System Admin, the first
+  organization by name for a Facilitator); messages are not refreshed automatically (reopen or delete to refresh).
+- The event description is shown under the event's title on AD-11 (the wireframe has no place for it).
+- Generate (one or all) is disabled while attendance has unsaved changes.
+- The Delete event icon and "Can be deleted until {date}" (the wireframes have no delete; it follows your 3-day rule).
+- Texts not in the wireframes: "No rooms to moderate yet.", "Message from {name} deleted.", "That message was
+  already deleted.", "Event created. Add participants below.", "{name} was added.", "{name} was removed from
+  {event}.", "Attendance saved.", "Save attendance first. Certificates use the saved attendance.", "{type} {id}
+  was created for {name}.", "Created {n} certificates. {n} were already issued.", "{event} was deleted.",
+  "No participants yet. Add members of the organization above.", "You have no organization to create an event
+  for.", "Choose a member.", "Choose an organization.", "Use the date format YYYY-MM-DD, for example 2026-03-12."
+- Role names on AD-12: System Administrator, Organization Facilitator, Faculty Adviser.
+
 ## Open
 - PUB-04 contact text: `SUPPORT_CONTACT` in `src/config.ts` is still the spec's "[office / email]" placeholder.
 
@@ -325,3 +377,13 @@ Facilitator (organization switch, own list without add or remove, locked fields,
 summary page, record form) and Adviser (view only everywhere, no edit page, summary limited to their
 students). Every 4A page for all three roles at 320, 375, 768, 1024 and 1920 px: no sideways scrolling, no
 console errors. Not yet run against the real backend.
+Slice 4B: `tsc`, ESLint and 82 unit tests pass (12 new: room labels, the not-eligible note and the spec sentence,
+changed-rows-only attendance, the event form checks, access per role, event links). 53 checks in headless Chrome
+against a mock API that answers like the backend: moderation (rooms per role, plain-text messages, delete with
+Cancel and confirm), events (list, filter, create with every check, opening the new event), participants (member
+list, Organizer and Attendee, Yes / No with the unsaved count, Save attendance, remove, locked rows for
+certificate holders), certificates (one, all with the absent sentence, View), delete (refused with certificates,
+allowed before the 3-day limit, hidden after it), unknown event -> SYS-04, profile (read-only fields, display
+name, password checks) for all three staff roles, and SYS-01 for Advisers and students. Every 4B page for the
+System Admin and a Facilitator at 320, 375, 768, 1024, 1440 and 1920 px: no sideways scrolling, no console
+errors. The 3A, 3B, 4A and member removal checks still pass. Not yet run against the real backend.

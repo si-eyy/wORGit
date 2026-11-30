@@ -442,3 +442,77 @@ export interface StudentSummary {
   stats: Stats;
   interests: string[];
 }
+
+// ------------------------------------------------------------------ staff (AD-08 to AD-12)
+
+/** GET /api/admin/events?orgId=. people = participants, certificates = issued certificates. */
+export interface EventListRow {
+  eventId: string;
+  title: string;
+  orgId: string;
+  organizationName: string;
+  eventDate: string;
+  people: number;
+  certificates: number;
+}
+
+/** POST /api/admin/events (AD-10). description may be empty. */
+export interface EventInput {
+  orgId: string;
+  title: string;
+  eventDate: string;
+  description: string;
+}
+
+/** Certificates tab state of one participant. */
+export type CertificateState = 'ISSUED' | 'CAN_GENERATE' | 'NOT_ELIGIBLE';
+
+export interface ParticipantView {
+  studentId: string;
+  fullName: string;
+  role: EventRole;
+  attended: boolean;
+  certificateState: CertificateState;
+  certificateId?: string;
+  /** "Appreciation" or "Participation" once issued. */
+  certificateType?: string;
+}
+
+/**
+ * GET /api/admin/events/{eventId} (AD-11); also returned by add / remove participant and Save attendance.
+ * addableMembers: members of the organization who are not participants yet. canDelete: until deleteUntil
+ * (3 days before the event date).
+ */
+export interface EventDetail {
+  eventId: string;
+  title: string;
+  orgId: string;
+  organizationName: string;
+  eventDate: string;
+  description?: string;
+  participants: ParticipantView[];
+  addableMembers: { studentId: string; fullName: string }[];
+  canDelete: boolean;
+  deleteUntil: string;
+}
+
+/** POST /api/admin/events/{eventId}/certificates ("Generate for all attendees"). */
+export interface GenerationResult {
+  created: CertificateView[];
+  alreadyIssued: number;
+  notEligible: string[];
+}
+
+/** GET /api/admin/profile (AD-12). allOrganizations: the System Administrator (managedOrganizations empty). */
+export interface AdminProfile {
+  userId: string;
+  fullName: string;
+  displayName: string;
+  email: string;
+  role: Role;
+  allOrganizations: boolean;
+  managedOrganizations: OrgRef[];
+  avatarEnabled: boolean;
+  avatarId?: string;
+  gender?: Gender;
+}

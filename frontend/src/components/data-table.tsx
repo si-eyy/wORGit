@@ -73,7 +73,7 @@ export function DataTable<T>({
             <Txt v="tiny">{c.label}</Txt>
           </View>
         ))}
-        {actions && <View style={{ flex: actionsFlex }} />}
+        {(actions || corner) && <View style={{ flex: actionsFlex }} />}
       </View>
       {rows.map((row, i) => (
         <View
@@ -85,10 +85,10 @@ export function DataTable<T>({
               {cell(c.render(row))}
             </View>
           ))}
-          {actions && (
+          {(actions || corner) && (
             <View style={{ flex: actionsFlex, alignItems: 'flex-end', gap: s(14) }}>
               {corner && corner(row)}
-              <View style={[styles.actions, styles.actionsEnd, { gap: s(space.sm) }]}>{actions(row)}</View>
+              {actions && <View style={[styles.actions, styles.actionsEnd, { gap: s(space.sm) }]}>{actions(row)}</View>}
             </View>
           )}
         </View>

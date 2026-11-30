@@ -8,6 +8,7 @@ import type { MyProfile } from '@/api/types';
 import { useSession } from '@/auth/session';
 import { AvatarPicker } from '@/components/avatar-picker';
 import { Button } from '@/components/button';
+import { PasswordCard } from '@/components/password-card';
 import { Screen, useScreenScrollTo } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { Banner, Chip, ChipRow, Panel, Skeleton, Txt } from '@/components/ui';
@@ -93,7 +94,7 @@ export default function ProfileScreen() {
   );
   const securityPart = (
     <View onLayout={(e) => { pos.current.security = e.nativeEvent.layout.y; }}>
-      <SecurityCard />
+      <PasswordCard path="/api/student/profile/password" />
     </View>
   );
 
@@ -280,62 +281,6 @@ function InterestsCard({ profile, onSaved }: { profile: MyProfile; onSaved: (p: 
       </View>
       {done && <Banner tone="info" text="Interests saved." />}
       <Button label="Save" onPress={save} busy={busy} style={styles.left} />
-    </Panel>
-  );
-}
-
-function SecurityCard() {
-  const toError = useSaver();
-  const [currentPw, setCurrentPw] = useState('');
-  const [next, setNext] = useState('');
-  const [errors, setErrors] = useState<{ currentPassword?: string; newPassword?: string; form?: string }>({});
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-
-  async function update() {
-    setDone(false);
-    if (next.length < 8) {
-      setErrors({ newPassword: 'Password must be at least 8 characters' });
-      return;
-    }
-    setErrors({});
-    setBusy(true);
-    try {
-      await api('POST', '/api/student/profile/password', { currentPassword: currentPw, newPassword: next });
-      setCurrentPw('');
-      setNext('');
-      setDone(true);
-    } catch (e) {
-      const err = toError(e);
-      if (err.field === 'currentPassword') setErrors({ currentPassword: err.message });
-      else if (err.field === 'newPassword' || (e instanceof ApiError && e.code === 'INVALID_PASSWORD')) setErrors({ newPassword: err.message });
-      else if (err.message) setErrors({ form: err.message });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Panel title="Security">
-      <TextField
-        label="Current password"
-        password
-        value={currentPw}
-        onChangeText={setCurrentPw}
-        error={errors.currentPassword}
-        autoComplete="current-password"
-      />
-      <TextField
-        label="New password (8+)"
-        password
-        value={next}
-        onChangeText={setNext}
-        error={errors.newPassword}
-        autoComplete="new-password"
-      />
-      {!!errors.form && <Banner text={errors.form} />}
-      {done && <Banner tone="info" text="Password updated." />}
-      <Button label="Update password" onPress={update} busy={busy} style={styles.left} />
     </Panel>
   );
 }

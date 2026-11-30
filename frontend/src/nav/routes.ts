@@ -30,3 +30,14 @@ export function orgMembersHref(orgId: string): Href {
 
 /** AD-03 "Add organization". */
 export const orgNewHref = '/admin/organizations/new' as Href;
+
+/** AD-11 Event detail. tab: which tab opens; created: shows "Event created." once. */
+export function eventHref(eventId: string, opts: { tab?: 'certificates'; created?: boolean } = {}): Href {
+  const q = [opts.tab ? `tab=${opts.tab}` : '', opts.created ? 'created=1' : ''].filter(Boolean).join('&');
+  return `/admin/events/${encodeURIComponent(eventId)}${q ? `?${q}` : ''}` as Href;
+}
+
+/** AD-10 "Create event", with the organization chosen on AD-09 already picked. */
+export function eventNewHref(orgId?: string): Href {
+  return (orgId ? `/admin/events/new?org=${encodeURIComponent(orgId)}` : '/admin/events/new') as Href;
+}
