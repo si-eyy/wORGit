@@ -14,6 +14,7 @@ import { useLoad } from '@/hooks/use-load';
 import { useMembershipActions } from '@/hooks/use-membership-actions';
 import { useScale } from '@/hooks/use-scale';
 import { shortDate } from '@/lib/format';
+import { orgHref } from '@/nav/routes';
 import { colors, createStyles, layout, radius, shadow, space } from '@/theme/tokens';
 
 type Tab = 'browse' | 'mine' | 'applications';
@@ -104,7 +105,7 @@ function BrowseTab() {
               key={org.orgId}
               org={org}
               busy={actions.busy?.orgId === org.orgId}
-              onOpen={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: org.orgId } })}
+              onOpen={() => router.push(orgHref(org.orgId))}
               onAction={(action) => actions.run(org.orgId, org.name, action)}
             />
           ))}
@@ -114,7 +115,7 @@ function BrowseTab() {
         <Pressable
           key={a.applicationId}
           accessibilityRole="link"
-          onPress={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: a.orgId } })}
+          onPress={() => router.push(orgHref(a.orgId))}
           style={[styles.appRow, { padding: s(16), gap: s(14), borderRadius: s(radius.card) }]}>
           <OrgLogo orgId={a.orgId} name={a.organizationName} size={s(44)} />
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -143,7 +144,7 @@ function MineTab() {
   return (
     <Grid columns={columns} gap={s(space.lg)}>
       {(orgs.data ?? []).map((org) => (
-        <OrganizationCard key={org.orgId} org={org} busy={false} onOpen={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: org.orgId } })} onAction={() => {}} />
+        <OrganizationCard key={org.orgId} org={org} busy={false} onOpen={() => router.push(orgHref(org.orgId))} onAction={() => {}} />
       ))}
     </Grid>
   );
@@ -173,7 +174,7 @@ function ApplicationsTab() {
     return (
       <View style={{ gap: s(space.md) }}>
         {items.map((a) => (
-          <Pressable key={a.applicationId} accessibilityRole="link" onPress={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: a.orgId } })}>
+          <Pressable key={a.applicationId} accessibilityRole="link" onPress={() => router.push(orgHref(a.orgId))}>
             <Panel style={{ gap: s(6) }}>
               <Txt v="h3">{a.organizationName}</Txt>
               <View style={styles.phoneRow}>
@@ -198,7 +199,7 @@ function ApplicationsTab() {
           key={a.applicationId}
           accessibilityRole="link"
           accessibilityLabel={`${a.organizationName}, applied ${shortDate(a.dateApplied)}, ${statusLook[a.status].label}`}
-          onPress={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: a.orgId } })}
+          onPress={() => router.push(orgHref(a.orgId))}
           style={({ hovered }) => [styles.tr, { paddingVertical: s(14) }, i < items.length - 1 && styles.trLine, hovered && styles.trHover]}>
           <Txt v="body" style={styles.colName}>{a.organizationName}</Txt>
           <Txt v="body" style={styles.colDate}>{shortDate(a.dateApplied)}</Txt>

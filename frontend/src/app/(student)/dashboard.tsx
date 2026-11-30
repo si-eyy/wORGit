@@ -21,6 +21,7 @@ import { useScale } from '@/hooks/use-scale';
 import { refreshUnreadCount } from '@/hooks/use-unread-count';
 import { dateParts, members } from '@/lib/format';
 import { notificationTarget } from '@/nav/notification-target';
+import { orgHref } from '@/nav/routes';
 import { colors, createStyles, pastel, radius, shadow, space, type PastelName } from '@/theme/tokens';
 
 /** ST-01 Dashboard: score and stats, this week's points, updates, quick actions, events, my organizations. */
@@ -36,6 +37,8 @@ export default function DashboardScreen() {
   // score card beside the three tiles only when there is room for all four; otherwise it sits above them
   const { width } = useWindowDimensions();
   const topRow = width >= 1600;
+  // below 720 px three tiles side by side are too narrow for "Organizations joined": one row each instead
+  const stackTiles = width < 720;
 
   let body: ReactNode;
   if (loading && !data) {
@@ -57,9 +60,9 @@ export default function DashboardScreen() {
       { tone: 'cream', icon: 'chats', value: stats.messages, label: 'Messages sent' },
     ];
     const tileRow = (
-      <View style={[bp === 'phone' ? { gap: s(space.sm) } : styles.row, { gap: s(desktop ? space.lg : space.md) }, topRow && { flex: 3 }]}>
+      <View style={[stackTiles ? { gap: s(space.sm) } : styles.row, { gap: s(desktop ? space.lg : space.md) }, topRow && { flex: 3 }]}>
         {tiles.map((t) => (
-          <StatTile key={t.label} {...t} compact={bp === 'phone'} />
+          <StatTile key={t.label} {...t} compact={stackTiles} />
         ))}
       </View>
     );
@@ -174,11 +177,13 @@ function ScoreCard({ score, rate }: { score: number; rate?: number }) {
   );
 }
 
-/** Number and label on the left (vertically centred), the 3D icon large in the top right corner. */
+/** Number and label on the left, the 3D icon on the right; both centred vertically. */
 function StatTile({ tone, icon, value, label, compact }: { tone: PastelName; icon: Icon3DName; value: number; label: string; compact: boolean }) {
   const s = useScale();
   const shown = useCountUp(value, true);
   const number = String(shown).padStart(2, '0');
+  // tablet tiles are narrow: a smaller icon keeps "Organizations" on one line
+  const tablet = useBreakpoint() === 'tablet';
   if (compact) {
     // phone: one full-width row per number, so labels are never cut mid-word
     return (
@@ -194,20 +199,16 @@ function StatTile({ tone, icon, value, label, compact }: { tone: PastelName; ico
       </View>
     );
   }
-  const art = s(72);
   return (
     <View
       accessible
       accessibilityLabel={`${label}: ${value}`}
-      style={[
-        styles.tile,
-        { backgroundColor: pastel[tone].bg, padding: s(18), paddingTop: s(18) + art * 0.45, borderRadius: s(radius.card), gap: s(4) },
-      ]}>
-      <View style={[styles.tileArt, { top: s(10), right: s(10) }]}>
-        <Icon3D name={icon} size={art} />
+      style={[styles.tile, { backgroundColor: pastel[tone].bg, padding: s(tablet ? 14 : 18), borderRadius: s(radius.card), gap: s(10) }]}>
+      <View style={{ flex: 1, minWidth: 0, gap: s(4) }}>
+        <Txt v="number" style={{ fontSize: s(tablet ? 36 : 42), lineHeight: s(tablet ? 42 : 48), fontVariant: ['tabular-nums'] }}>{number}</Txt>
+        <Txt v="label" color={pastel[tone].ink} style={tablet && { fontSize: s(13), lineHeight: s(18) }}>{label}</Txt>
       </View>
-      <Txt v="number" style={{ fontSize: s(42), lineHeight: s(48), fontVariant: ['tabular-nums'] }}>{number}</Txt>
-      <Txt v="label" color={pastel[tone].ink}>{label}</Txt>
+      <Icon3D name={icon} size={s(tablet ? 48 : 68)} />
     </View>
   );
 }
@@ -323,7 +324,7 @@ function EventsPanel({ data, fill }: { data: StudentDashboard; fill: boolean }) 
                 key={e.eventId}
                 accessibilityRole="link"
                 accessibilityLabel={`${e.title}, ${e.organizationName}, ${d.day} ${d.month}`}
-                onPress={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: e.orgId } })}
+                onPress={() => router.push(orgHref(e.orgId))}
                 style={[styles.row, { gap: s(14), alignItems: 'center' }]}>
                 <View style={[styles.dateTile, { width: s(52), height: s(52), borderRadius: s(14) }]}>
                   <Txt v="h3" style={{ fontSize: s(18), lineHeight: s(20) }}>{d.day}</Txt>
@@ -356,7 +357,7 @@ function MyOrganizations({ data }: { data: StudentDashboard }) {
       ) : (
         <Grid columns={columns} gap={s(space.lg)}>
           {data.myOrganizations.map((o, i) => (
-            <OrgTile key={o.orgId} name={o.name} count={o.memberCount} index={i} onPress={() => router.push({ pathname: '/organizations/[orgId]', params: { orgId: o.orgId } })} />
+            <OrgTile key={o.orgId} name={o.name} count={o.memberCount} index={i} onPress={() => router.push(orgHref(o.orgId))} />
           ))}
         </Grid>
       )}
@@ -395,8 +396,7 @@ const styles = createStyles({
   score: { flexDirection: 'row', alignItems: 'center' },
   scoreWrap: { flexWrap: 'wrap' },
   ringLabel: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  tile: { flex: 1, minWidth: 0, justifyContent: 'center', boxShadow: shadow.pastelCard },
-  tileArt: { position: 'absolute' },
+  tile: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', boxShadow: shadow.pastelCard },
   tileRow: { flexDirection: 'row', alignItems: 'center', boxShadow: shadow.pastelCard },
   badge: { backgroundColor: pastel.cream.bg },
   track: { backgroundColor: colors.white, borderRadius: radius.pill, overflow: 'hidden' },
