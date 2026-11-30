@@ -17,6 +17,7 @@ import edu.bsu.worgit.domain.Messages;
 import edu.bsu.worgit.domain.NotificationType;
 import edu.bsu.worgit.domain.Organization;
 import edu.bsu.worgit.domain.PaymentStatus;
+import edu.bsu.worgit.domain.RemovalReason;
 import edu.bsu.worgit.domain.Permissions;
 import edu.bsu.worgit.domain.Role;
 import edu.bsu.worgit.domain.Rows;
@@ -134,15 +135,38 @@ public class MembershipService {
                 .toList();
     }
 
-    /** System Administrator only (a Facilitator removing members is not specified yet). */
+    /**
+     * System Administrator only (a Facilitator removing members is not specified yet). Removes the member and tells the student in a MEMBERSHIP notification: "You were removed from {org}." plus
+     * " Reason: {reason}." when one was chosen (OTHER uses the note); removal null = no reason. Messages, payments, participation and
+     * certificates are kept. The note is checked before anything changes.
+     */
     @Transactional
-    public void removeMember(AuthenticatedUser actor, UUID orgId, String studentId) {
+    public void removeMember(AuthenticatedUser actor, UUID orgId, String studentId, Views.MemberRemoval removal) {
         Permissions.requireForOrg(actor, Capability.REMOVE_MEMBER, orgId);
-        requireOrg(orgId);
+        Organization org = requireOrg(orgId);
+        String reason = reasonText(removal);
         if (!members.removeMember(orgId, studentId)) {
             throw new NotFoundException();
         }
+        notifications.insertNotification(studentId, NotificationType.MEMBERSHIP, Messages.memberRemoved(org.name(), reason));
     }
+
+    /** The reason's words for the notification, or null for none. */
+    static String reasonText(Views.MemberRemoval removal) {
+        if (removal == null || removal.reason() == null) {
+            return null;
+        }
+        if (removal.reason() != RemovalReason.OTHER) {
+            return removal.reason().label();
+        }
+        String note = removal.note() == null ? "" : removal.note().strip();
+        if (note.codePointCount(0, note.length()) > MAX_REMOVAL_NOTE) {
+            throw new InvalidInputException(Messages.REMOVAL_NOTE_TOO_LONG, "note");
+        }
+        return note.isEmpty() ? null : note;
+    }
+
+    static final int MAX_REMOVAL_NOTE = 150;
 
     private Organization requireOrg(UUID orgId) {
         return orgs.findOrganization(orgId).orElseThrow(NotFoundException::new);

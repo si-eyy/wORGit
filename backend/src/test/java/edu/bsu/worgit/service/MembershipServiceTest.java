@@ -16,6 +16,7 @@ import edu.bsu.worgit.domain.FeeStatus;
 import edu.bsu.worgit.domain.Messages;
 import edu.bsu.worgit.domain.NotificationType;
 import edu.bsu.worgit.domain.PaymentStatus;
+import edu.bsu.worgit.domain.RemovalReason;
 import edu.bsu.worgit.domain.Role;
 import edu.bsu.worgit.domain.Rows;
 import edu.bsu.worgit.exception.DuplicateMembershipException;
@@ -164,11 +165,45 @@ class MembershipServiceTest {
     @Test
     void onlyTheSystemAdministratorRemovesMembers() {
         svc.join(andrea, free);
-        assertThatThrownBy(() -> svc.removeMember(frenzy, free, "25-09041")).isInstanceOf(ForbiddenException.class);
-        assertThatThrownBy(() -> svc.removeMember(adviser, free, "25-09041")).isInstanceOf(ForbiddenException.class);
-        svc.removeMember(charles, free, "25-09041");
+        assertThatThrownBy(() -> svc.removeMember(frenzy, free, "25-09041", null)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> svc.removeMember(adviser, free, "25-09041", null)).isInstanceOf(ForbiddenException.class);
+        svc.removeMember(charles, free, "25-09041", null);
         assertThat(w.isMember("25-09041", free)).isFalse();
-        assertThatThrownBy(() -> svc.removeMember(charles, free, "25-09041")).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> svc.removeMember(charles, free, "25-09041", null)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void aRemovedStudentIsToldWithTheOptionalReason() {
+        String org = w.findOrganization(free).orElseThrow().name();
+        svc.join(andrea, free);
+        svc.removeMember(charles, free, "25-09041", null);
+        svc.join(andrea, free);
+        svc.removeMember(charles, free, "25-09041", new Views.MemberRemoval(RemovalReason.INACTIVE, "ignored without Other"));
+        svc.join(andrea, free);
+        svc.removeMember(charles, free, "25-09041", new Views.MemberRemoval(RemovalReason.OTHER, "  Graduated early  "));
+        svc.join(andrea, free);
+        svc.removeMember(charles, free, "25-09041", new Views.MemberRemoval(RemovalReason.OTHER, "   "));
+        List<String> mine = w.notifications().stream()
+                .filter(n -> n.recipientId().equals("25-09041") && n.type() == NotificationType.MEMBERSHIP)
+                .map(n -> n.message()).toList();
+        assertThat(mine).containsExactly(
+                "You were removed from " + org + ".",
+                "You were removed from " + org + ". Reason: Inactive.",
+                "You were removed from " + org + ". Reason: Graduated early.",
+                "You were removed from " + org + ".");
+    }
+
+    @Test
+    void aTooLongNoteRemovesNothing() {
+        svc.join(andrea, free);
+        String note = "x".repeat(151);
+        assertThatThrownBy(() -> svc.removeMember(charles, free, "25-09041", new Views.MemberRemoval(RemovalReason.OTHER, note)))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Note must be 150 characters or fewer");
+        assertThat(w.isMember("25-09041", free)).isTrue();
+        assertThat(w.notifications().stream().noneMatch(n -> n.type() == NotificationType.MEMBERSHIP)).isTrue();
+        svc.removeMember(charles, free, "25-09041", new Views.MemberRemoval(RemovalReason.OTHER, "y".repeat(150)));
+        assertThat(w.isMember("25-09041", free)).isFalse();
     }
 
     @Test

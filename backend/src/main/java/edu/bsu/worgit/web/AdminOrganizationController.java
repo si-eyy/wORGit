@@ -81,7 +81,8 @@ public class AdminOrganizationController {
     @DeleteMapping("/organizations/{orgId}/members/{studentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeMember(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID orgId,
-                             @PathVariable String studentId) {
-        memberships.removeMember(me, orgId, studentId);
+                             @PathVariable String studentId,
+                             @RequestBody(required = false) Views.MemberRemoval body) {
+        memberships.removeMember(me, orgId, studentId, body);
     }
 }

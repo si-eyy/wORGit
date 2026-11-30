@@ -87,6 +87,18 @@ public final class Messages {
         return studentName + " applied to " + orgName;
     }
 
+    /** The removed student's notification: "You were removed from X." plus " Reason: Inactive." when given. */
+    public static String memberRemoved(String orgName, String reason) {
+        String text = "You were removed from " + orgName + ".";
+        if (reason == null || reason.isBlank()) {
+            return text;
+        }
+        String r = reason.strip();
+        return text + " Reason: " + (r.endsWith(".") || r.endsWith("!") || r.endsWith("?") ? r : r + ".");
+    }
+
+    public static final String REMOVAL_NOTE_TOO_LONG = "Note must be 150 characters or fewer";
+
     public static String applicationDecidedForAdviser(String studentName, String orgName, boolean approved) {
         return "Application of " + studentName + " to " + orgName + " was " + (approved ? "approved" : "rejected");
     }

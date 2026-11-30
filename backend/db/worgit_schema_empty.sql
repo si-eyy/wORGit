@@ -244,7 +244,7 @@ CREATE TABLE notifications (
   notification_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   recipient_id    text NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
   type            text NOT NULL CONSTRAINT notifications_type_check
-                       CHECK (type IN ('PEER_CONNECTION', 'APPLICATION', 'ACHIEVEMENT', 'AVATAR')),  -- [A] + AVATAR [D]
+                       CHECK (type IN ('PEER_CONNECTION', 'APPLICATION', 'ACHIEVEMENT', 'AVATAR', 'MEMBERSHIP')),  -- [A] + AVATAR [D] + MEMBERSHIP
   message         text NOT NULL,
   created_at      timestamptz NOT NULL DEFAULT now(),
   is_read         boolean NOT NULL DEFAULT false     -- diagram field is `read`

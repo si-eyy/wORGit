@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import edu.bsu.worgit.domain.ApplicationStatus;
 import edu.bsu.worgit.domain.FeeStatus;
+import edu.bsu.worgit.domain.RemovalReason;
 import edu.bsu.worgit.domain.Rows;
 import edu.bsu.worgit.domain.SocialLink;
 
@@ -40,4 +41,10 @@ public final class Views {
     public record ApplicationList(int pending, int approved, int rejected, List<Rows.Application> items) {}
 
     public record CreatedOrg(UUID orgId) {}
+
+    /**
+     * Optional body of "Remove member". reason null = no reason; note (up to 150 characters) is only used with
+     * OTHER and then stands in for the reason.
+     */
+    public record MemberRemoval(RemovalReason reason, String note) {}
 }

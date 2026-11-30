@@ -117,11 +117,24 @@ Database: run `db/migrations/2026-11-29_avatars.sql` once on the existing Supaba
 Scope: a System Administrator sees every organization; a Facilitator or Adviser only the ones in
 `admin_managed_orgs`. An out-of-scope request answers 403 `ACCESS_DENIED`.
 
+## Change of 30 Nov: removing a member tells the student
+`DELETE /api/admin/organizations/{orgId}/members/{studentId}` (System Admin) takes an optional JSON body
+`{reason, note}`. `reason`: `INACTIVE`, `LEFT_UNIVERSITY`, `ASKED_TO_LEAVE`, `UNPAID_FEE` or `OTHER`; left out or
+`null` = no reason. `note` (up to 150 characters, else 400 "Note must be 150 characters or fewer" on `note`) is only
+used with `OTHER`. A request without a body works as before. After the removal the student gets a notification of
+the new type `MEMBERSHIP`: "You were removed from {org}." plus " Reason: Inactive." (labels: Inactive, Left the
+university, Asked to leave, Did not pay the fee; OTHER uses the note). Nothing else stores the reason. Removal and
+notification are one transaction, and a too-long note removes nothing.
+
+Database: run `db/migrations/2026-11-30_membership_notice.sql` once (after the 29 Nov one); it only widens the
+`notifications.type` CHECK. Fresh installs get it from `db/worgit_schema_empty.sql`.
+
 ## Run
 1. Run the SQL files in order: `db/worgit_schema_empty.sql`, `worgit_seed_required.sql`,
    `db/avatar_catalog.sql`, `worgit_seed_organizations.sql`, `worgit_accounts.sql`.
    A database made before 29 Nov: run `db/migrations/2026-11-29_avatars.sql`, then `db/avatar_catalog.sql`
    (keeps every row; stops without changing anything if `students.avatar_id` holds values).
+   A database made before 30 Nov: also run `db/migrations/2026-11-30_membership_notice.sql`.
 2. Set environment variables (never commit them):
    - `WORGIT_DB_URL` e.g. `jdbc:postgresql://HOST:5432/postgres?currentSchema=worgit`
      (transaction pooler: add `&prepareThreshold=0`)
@@ -239,6 +252,11 @@ Supabase was built from.
   others unless the person picks an avatar.
 - Not changed: org member, application, payment, event and student summary lists keep initials (you listed
   sidebar, My Profile, Peer Matching and chat).
+
+## ASSUMED in the 30 Nov change
+- The student is told about every removal, with or without a reason (you chose "Tell the student").
+- The reason text lives only in that notification message; there is no removal log.
+- A note sent with a reason other than OTHER is ignored.
 
 ## Open
 - Whether a Facilitator may remove members of their organizations (denied until decided).
