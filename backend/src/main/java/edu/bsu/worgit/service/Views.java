@@ -47,4 +47,7 @@ public final class Views {
      * OTHER and then stands in for the reason.
      */
     public record MemberRemoval(RemovalReason reason, String note) {}
+
+    /** The answer to a logo or cover upload: slot "logo" or "cover" and the new public URL. */
+    public record OrgImage(String slot, String url) {}
 }

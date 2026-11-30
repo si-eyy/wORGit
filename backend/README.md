@@ -129,6 +129,35 @@ notification are one transaction, and a too-long note removes nothing.
 Database: run `db/migrations/2026-11-30_membership_notice.sql` once (after the 29 Nov one); it only widens the
 `notifications.type` CHECK. Fresh installs get it from `db/worgit_schema_empty.sql`.
 
+## Final slice (30 Nov): logo and cover uploads
+`POST /api/admin/organizations/{orgId}/logo` and `.../cover`, `multipart/form-data` with the picture in the part
+`file`. Answers `{ "slot": "logo", "url": "https://REF.supabase.co/storage/v1/object/public/org-media/orgs/{orgId}/logo-{random}.png" }`.
+- Rights: the same as editing the profile content (System Admin: every organization; Facilitator: their own;
+  Advisers and students 403).
+- Checks, in this order: not empty ("Choose an image."), at most 2 MB ("Image must be 2 MB or smaller."), JPEG, PNG
+  or WebP read from the file's first bytes, not its name ("Use a JPEG, PNG or WebP image."). All 400 `INVALID_INPUT`
+  with `field` `logo` or `cover`. Requests above 5 MB are stopped earlier with the same 2 MB message.
+- The picture goes to Supabase Storage through the backend; `organizations.logo_url` / `cover_photo_url` keep only
+  the public URL (spec section 1). The picture it replaces is deleted from the bucket (best effort). If the
+  database update fails, the new file is deleted again and the old picture stays.
+- Storage not set up: 503 `STORAGE_UNAVAILABLE` "Uploads are not set up yet. Ask the System Administrator."
+  Storage refusing the file (wrong key, missing bucket): 503 `STORAGE_UNAVAILABLE` "The image could not be uploaded.
+  Try again." (the reason is in the server log).
+- Files: `service/OrgImageService.java`, `service/ImageStorage.java`, `repository/SupabaseImageStorage.java`,
+  `repository/StorageProperties.java`, `domain/ImageSlot.java`, `exception/StorageUnavailableException.java`, and
+  small changes to the controller, the repository, `GlobalExceptionHandler`, `Messages`, `WorgitApplication`,
+  `application.yml` and `scripts/start-server.ps1`. No database change (the columns exist).
+
+One-time setup in the Supabase dashboard (nothing to send me):
+1. Storage: create a new bucket named `org-media` and turn on "Public bucket". Optional: limit it to 2 MB and the
+   types `image/jpeg, image/png, image/webp`.
+2. Project Settings, API Keys: copy a secret key (`sb_secret_...`), or the legacy `service_role` key. It is a server
+   secret: it stays on your computer, never in the app or in git.
+3. Start the backend with `scripts\start-server.ps1`: it asks once for the project URL (`https://REF.supabase.co`, saved
+   in `.worgit-local.json`, which git ignores) and on every start for the key (hidden, never saved). Press Enter to
+   skip; uploads then answer "Uploads are not set up yet."
+   Without the script, set `WORGIT_STORAGE_URL`, `WORGIT_STORAGE_KEY` and optionally `WORGIT_STORAGE_BUCKET`.
+
 ## Run
 1. Run the SQL files in order: `db/worgit_schema_empty.sql`, `worgit_seed_required.sql`,
    `db/avatar_catalog.sql`, `worgit_seed_organizations.sql`, `worgit_accounts.sql`.
@@ -141,6 +170,8 @@ Database: run `db/migrations/2026-11-30_membership_notice.sql` once (after the 2
    - `WORGIT_DB_USER`, `WORGIT_DB_PASSWORD` (the database user, not the Supabase anon/service key)
    - `WORGIT_JWT_SECRET` at least 32 bytes
    - optional `WORGIT_CORS_ORIGINS` (default: Expo dev origins on localhost:8081 and :19006)
+   - optional, for logo and cover uploads: `WORGIT_STORAGE_URL`, `WORGIT_STORAGE_KEY`, `WORGIT_STORAGE_BUCKET`
+     (default `org-media`); see "Final slice" above
 3. `mvn test` then `mvn spring-boot:run`.
 
 The server starts even if the database is paused; requests then answer 503 `DATA_STORE` after 5 seconds.
@@ -165,6 +196,7 @@ Supabase was built from.
 | ROOM_ACCESS on an interest room | 403 | the inline locked panel (message = the panel text) |
 | CERTIFICATE_NOT_ELIGIBLE | 422 | inline |
 | TOO_MANY_ATTEMPTS | 429 | inline on Log in |
+| STORAGE_UNAVAILABLE | 503 | inline next to the logo or cover upload |
 
 ## ASSUMED in slice 1A (list them in the final summary)
 - Token lifetime 8 h, no refresh; logout is the app deleting its token.
@@ -258,9 +290,15 @@ Supabase was built from.
 - The reason text lives only in that notification message; there is no removal log.
 - A note sent with a reason other than OTHER is ignored.
 
+## ASSUMED in the final slice (your answers of 30 Nov: public bucket "org-media")
+- Upload paths `orgs/{orgId}/logo-{random}.{ext}` (a new name each time, so browsers never show a cached old picture).
+- The replaced picture is deleted from the bucket; removing an organization leaves its pictures in the bucket.
+- No "remove picture" action: a picture can only be replaced.
+- Wording of the four upload messages above.
+- The storage key is asked on every start, like the database password.
+
 ## Open
 - Whether a Facilitator may remove members of their organizations (denied until decided).
-- Logo and cover upload: needs your Supabase Storage bucket name and whether it is public.
 
 ## Smoke test against the real database
 With the server running: `powershell -ExecutionPolicy Bypass -File scripts\smoke-1b.ps1`
@@ -289,3 +327,10 @@ stand-ins for JUnit and AssertJ, plus the 12 AuthService tests (5 new) against s
 The migration was run on a copy of the old schema (twice, plus once on a fresh install) and gives exactly the
 columns and constraints of the new `worgit_schema_empty.sql`; every new or changed SQL statement was run on
 PostgreSQL 16 with sample data. Not yet run: the real `mvn test`, the migration on Supabase, smoke-avatars.ps1.
+Final slice (uploads): all main code compiles against stand-ins for Spring; 179 service and domain tests pass
+against stand-ins for JUnit and AssertJ (12 new for uploads: the three types read from the bytes, empty, 2 MB
+exactly and above, replacing deletes the old file, Facilitator own organizations only, Adviser and student refused,
+unknown organization, storage not set up, storage refusing, database failure cleaning up). Both UPDATE statements
+were run on PostgreSQL 16. Not yet run: the real `mvn test` (the controller, the exception handler and the Supabase
+client have not been compiled against the real Spring here: Maven Central is blocked in my workspace), and an
+upload against your bucket.

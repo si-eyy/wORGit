@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import edu.bsu.worgit.domain.ImageSlot;
 import edu.bsu.worgit.domain.OrgInput;
 import edu.bsu.worgit.domain.OrgSummary;
 import edu.bsu.worgit.domain.Organization;
@@ -22,6 +23,9 @@ public interface OrganizationRepository {
 
     /** Replaces every editable field, the interests and the social links. Logo and cover are untouched. */
     void updateOrganization(UUID orgId, OrgInput input);
+
+    /** Sets logo_url or cover_photo_url (AD-03 upload). */
+    void updateImage(UUID orgId, ImageSlot slot, String url);
 
     /** Case-insensitive; exceptOrgId (nullable) is left out of the check. */
     boolean organizationNameTaken(String name, UUID exceptOrgId);

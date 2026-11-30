@@ -154,6 +154,13 @@ public final class Messages {
     public static final String AVATAR_UNKNOWN = "Choose an avatar from the list.";
     public static final String GENDER_INVALID = "Choose Male, Female or Prefer not to say.";
 
+    // ---- logo and cover uploads (ASSUMED wording) ----
+    public static final String IMAGE_REQUIRED = "Choose an image.";
+    public static final String IMAGE_TOO_LARGE = "Image must be 2 MB or smaller.";
+    public static final String IMAGE_TYPE = "Use a JPEG, PNG or WebP image.";
+    public static final String STORAGE_NOT_SET_UP = "Uploads are not set up yet. Ask the System Administrator.";
+    public static final String STORAGE_FAILED = "The image could not be uploaded. Try again.";
+
     public static String orgTextTooLong(String label) {
         return label + " must be 250 characters or fewer";
     }

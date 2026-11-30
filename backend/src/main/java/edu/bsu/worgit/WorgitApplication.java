@@ -10,10 +10,11 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
+import edu.bsu.worgit.repository.StorageProperties;
 import edu.bsu.worgit.security.AppProperties;
 
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
-@EnableConfigurationProperties(AppProperties.class)
+@EnableConfigurationProperties({ AppProperties.class, StorageProperties.class })
 public class WorgitApplication {
 
     public static final ZoneId MANILA = ZoneId.of("Asia/Manila");

@@ -17,6 +17,7 @@ import java.util.UUID;
 import edu.bsu.worgit.domain.ApplicationStatus;
 import edu.bsu.worgit.domain.AuthenticatedUser;
 import edu.bsu.worgit.domain.FeeStatus;
+import edu.bsu.worgit.domain.ImageSlot;
 import edu.bsu.worgit.domain.NotificationType;
 import edu.bsu.worgit.domain.OrgInput;
 import edu.bsu.worgit.domain.OrgSummary;
@@ -179,6 +180,24 @@ public class FakeWorld implements OrganizationRepository, MembershipRepository, 
         o.requiresApproval = in.requiresApproval();
         o.fee = in.membershipFee();
         copyInto(o, in);
+    }
+
+    /** Set by a test to make the next updateImage fail like a database outage. */
+    public RuntimeException failNextImageUpdate;
+
+    @Override
+    public void updateImage(UUID orgId, ImageSlot slot, String url) {
+        if (failNextImageUpdate != null) {
+            RuntimeException e = failNextImageUpdate;
+            failNextImageUpdate = null;
+            throw e;
+        }
+        Org o = orgs.get(orgId);
+        if (slot == ImageSlot.LOGO) {
+            o.logoUrl = url;
+        } else {
+            o.coverUrl = url;
+        }
     }
 
     private static void copyInto(Org o, OrgInput in) {

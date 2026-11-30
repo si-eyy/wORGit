@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import edu.bsu.worgit.domain.ImageSlot;
 import edu.bsu.worgit.domain.OrgInput;
 import edu.bsu.worgit.domain.OrgSummary;
 import edu.bsu.worgit.domain.Organization;
@@ -152,6 +153,15 @@ public class JdbcOrganizationRepository implements OrganizationRepository {
                 .param("fee", in.membershipFee())
                 .update();
         replaceInterestsAndLinks(orgId, in);
+    }
+
+    @Override
+    public void updateImage(UUID orgId, ImageSlot slot, String url) {
+        // two fixed statements: the column name never comes from the request
+        String sql = slot == ImageSlot.LOGO
+                ? "UPDATE organizations SET logo_url = :url WHERE org_id = :id"
+                : "UPDATE organizations SET cover_photo_url = :url WHERE org_id = :id";
+        jdbc.sql(sql).param("url", url).param("id", orgId).update();
     }
 
     private void replaceInterestsAndLinks(UUID orgId, OrgInput in) {

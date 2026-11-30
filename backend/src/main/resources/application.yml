@@ -2,6 +2,9 @@ server:
   port: ${PORT:8080}
   # Behind a proxy the client IP (login rate limiting) comes from X-Forwarded-For.
   forward-headers-strategy: framework
+  tomcat:
+    # read a too-large upload to the end so the app gets the 400 message instead of a dropped connection
+    max-swallow-size: 10MB
 
 spring:
   application:
@@ -17,6 +20,11 @@ spring:
       connection-timeout: 5000          # fail fast -> DataStoreException -> SYS-03
       initialization-fail-timeout: -1   # a paused database must not stop the server from starting
       connection-init-sql: SET TIME ZONE 'Asia/Manila'
+  servlet:
+    multipart:
+      # the 2 MB rule is checked in OrgImageService (clear message); this only stops very large requests
+      max-file-size: 5MB
+      max-request-size: 5MB
   jackson:
     time-zone: Asia/Manila
     default-property-inclusion: non_null
@@ -31,3 +39,9 @@ worgit:
     window: 15m                         # ASSUMED
   cors:
     allowed-origins: ${WORGIT_CORS_ORIGINS:http://localhost:8081,http://localhost:19006}   # ASSUMED (Expo web dev)
+  storage:
+    # Logo and cover uploads (AD-03) go to Supabase Storage. Leave url or service-key empty and uploads are
+    # refused with "Uploads are not set up yet." The key stays on the server: never in the app, never in git.
+    url: ${WORGIT_STORAGE_URL:}                   # https://YOUR-PROJECT-REF.supabase.co
+    service-key: ${WORGIT_STORAGE_KEY:}           # a secret key (sb_secret_...) or the legacy service_role key
+    bucket: ${WORGIT_STORAGE_BUCKET:org-media}    # a PUBLIC bucket (the database keeps only the public URL)

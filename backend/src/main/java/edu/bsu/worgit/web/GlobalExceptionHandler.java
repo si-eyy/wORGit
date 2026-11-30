@@ -14,6 +14,9 @@ import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -47,6 +50,12 @@ public class GlobalExceptionHandler {
         return build(503, "DATA_STORE", Messages.DATA_STORE, null);
     }
 
+    /** A picture above the multipart limit (AD-03 upload): the same message as the 2 MB check. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException ex) {
+        return build(400, "INVALID_INPUT", Messages.IMAGE_TOO_LARGE, "file");
+    }
+
     /** Malformed requests -> SYS-02 (ASSUMED to include wrong method / media type). */
     @ExceptionHandler({
             HttpMessageNotReadableException.class,
@@ -54,7 +63,9 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException.class,
             ServletRequestBindingException.class,
             HttpRequestMethodNotSupportedException.class,
-            HttpMediaTypeNotSupportedException.class })
+            HttpMediaTypeNotSupportedException.class,
+            MissingServletRequestPartException.class,
+            MultipartException.class })
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
         return build(400, "INVALID_REQUEST", Messages.INVALID_REQUEST, null);
     }
