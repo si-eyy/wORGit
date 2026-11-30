@@ -267,7 +267,7 @@ function UpdatesPanel({ data, onChanged, style }: { data: StudentDashboard; onCh
 const QUICK: { icon: Icon3DName; title: string; text: string; href: string }[] = [
   { icon: 'organizations', title: 'Find organizations', text: 'Browse and join', href: '/organizations' },
   { icon: 'peers', title: 'Find peers', text: 'See your top matches', href: '/peers' },
-  { icon: 'chats', title: 'Open the Lobby', text: 'Say hello', href: '/chats' },
+  { icon: 'chats', title: 'Open the Lobby', text: 'Say hello', href: '/chats?room=lobby' },
 ];
 
 function QuickActions({ fill }: { fill: boolean }) {

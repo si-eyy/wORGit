@@ -156,6 +156,7 @@ function Tile({
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, busy }}
+      aria-checked={selected}
       onPress={onPress}
       {...hoverProps}
       style={({ pressed }) => [

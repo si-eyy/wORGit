@@ -1,4 +1,4 @@
-# wORGit app (slices 2 and 3A: app shell, lavender redesign, avatars, first student screens)
+# wORGit app (slices 2, 3A and 3B: app shell, lavender redesign, avatars, student screens)
 
 Expo SDK 58 (React Native 0.88, Expo Router, TypeScript): one codebase for Android, iOS and web.
 It talks to the Spring Boot backend in `worgit-backend` (slices 1A to 1D).
@@ -153,8 +153,49 @@ No backend change: these screens use the endpoints of slices 1B to 1D as they ar
   Engagement Report", "Choose one in My Profile", staff "Open Applications").
 - Relative times: "just now", "2 min ago", "1 h ago", "yesterday", then "03 Oct" (Manila days).
 - AD-13 (planned for 4B) is built now because it is the same screen with the staff endpoints.
-- Open organization room goes to `/chats?room={roomId}`; Chats itself is slice 3B, so for now it shows the
-  placeholder.
+- Open organization room goes to `/chats?room={roomId}` (built in 3B).
+
+## Slice 3B: Peer Matching, Chats, My Profile
+No backend change: these screens use the slice 1C endpoints as they are.
+
+| Screen | File | Endpoints |
+|---|---|---|
+| ST-04 Peer Matching | `app/(student)/peers.tsx` | `GET /api/student/peers`, `POST /peers/{studentId}/connect` |
+| ST-05 Chats | `app/(student)/chats.tsx`, `components/chat-list.tsx`, `components/chat-room.tsx` | `GET /chats`, `GET /chats/{roomId}/messages?before=&after=`, `POST /chats/{roomId}/messages` |
+| ST-08 My Profile | `app/(student)/profile.tsx` | `GET` and `PUT /profile`, `POST /profile/password`, the avatar endpoints |
+
+- **ST-04**: Matches (n) / Connected (n) (`?tab=connected`, so the peer notification opens it), avatar, name,
+  "n shared", the shared interests, Connect (instant) or Message + Connected. Connecting shows "You connected
+  with {name}." and the bell goes up by one (the initiator's notification). "You are already connected with
+  {name}." shows in the banner. When you are hidden from matching, a note says so.
+- **ST-05**: search, All / Direct / Rooms, sections LOBBY, INTEREST ROOMS, MY ORGANIZATIONS, DIRECT; previews
+  "Sender: text" with the time; locked interest rooms show "Join this interest to access" and open the locked
+  panel with Edit interests (to My Profile, Interests; journey 4 ST-05 -> ST-08 -> ST-05). The open room is in
+  the address (`?room=`): Peer Matching's Message, ST-03's Open organization room and the dashboard's Open the
+  Lobby (`?room=lobby`) open it directly. Messages are plain text (never HTML), yours on the right; new ones
+  arrive by polling every 4 s (`after=`), older ones with "Load older messages" (`before=`). Composer: counter
+  0/300, Enter or the button sends, "Message cannot be empty." / "Max 300 characters (312/300)." checked
+  before sending and shown from the backend too. Two panes on tablet and desktop; on phone the list, or one
+  room with a back arrow. A room that is not in your list opens SYS-01 (room variant).
+- **ST-08**: pills Profile / Interests and visibility / Security: on tablet and desktop all three show and the
+  pills scroll to them; on phone one shows at a time (spec section 0). `?section=interests` opens Interests.
+  Profile: your avatar, name, Student ID and email (read-only), Display name (1-30) and Bio (max 150) with
+  counters. Interests: the five chips, "Show me in Peer Matching", Save. Security: current and new password.
+  Every rule message from spec section 8 shows next to its field. Saving the display name updates the
+  sidebar at once. `PUT /profile` takes the whole form, so each card sends its own fields plus the saved
+  values of the other card (an unsaved edit in one card is never sent by the other).
+- Accessibility: chips now expose their state on web (`aria-selected` for tabs, `aria-checked` for the interest
+  chips and avatars, `aria-current` for the open room and the active menu item).
+
+### ASSUMED in slice 3B
+- Polling: the open room every 4 s (spec: 3-5 s), the room list every 15 s and after you send.
+- Texts not in the wireframes: "No connections yet. Connect with a match to start chatting.", the hidden-from-
+  matching note, "No chats match your search.", "No direct chats yet. Connect with peers in Peer Matching.",
+  "Choose a chat to start.", "Organization room" (header line), "Load older messages", "Profile saved.",
+  "Interests saved.", "Password updated.", the read-only Name / Student ID / Email lines on ST-08.
+- The Matches empty state uses the p16 wording "No matches yet." with Edit interests and Browse organizations.
+- Message bubbles (yours on the right in lavender) instead of the wireframe's plain lines; sender, time and text
+  are the same.
 
 ## Open
 - PUB-04 contact text: `SUPPORT_CONTACT` in `src/config.ts` is still the spec's "[office / email]" placeholder.
@@ -176,3 +217,12 @@ Cancel and confirm, rejoin, an unknown organization -> SYS-04, Unread filter, op
 all as read (bell drops to 0), the facilitator's AD-13 -> AD-06, and the database-down states (dashboard and
 notifications inline, organizations -> SYS-03). All 3A pages at 320, 375, 768, 1024, 1440 and 1920 px: no
 sideways scrolling and no console errors. Not yet run against the real backend.
+Slice 3B: `tsc`, ESLint and 57 unit tests pass (10 new: message rules and counting, merging polled messages,
+Manila message times, filters, sections, previews, the locked panel text, links). 27 checks in headless
+Chrome against the mock API: ranking and hidden students, Connect (message, bell +1), the Connected tab,
+Message -> Direct room, the Lobby by default, HTML shown as text, empty and 312/300 errors, sending, a message
+from someone else arriving by polling, Direct filter, search, older messages, the locked panel -> Edit
+interests -> save -> the room opens, at least one interest, bio too long, profile saved (sidebar name
+updates), wrong current password, short new password, password updated, unknown room -> SYS-01. Peers, Chats
+(list, room, locked room) and My Profile at 320, 375, 768, 1024 and 1920 px: no sideways scrolling, no
+console errors. Not yet run against the real backend or on a phone.

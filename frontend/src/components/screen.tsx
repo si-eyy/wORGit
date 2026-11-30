@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { colors, createStyles, layout, space, type } from '@/theme/tokens';
@@ -7,6 +7,10 @@ import { useScale } from '@/hooks/use-scale';
 
 import { useHeaderActions, useShellBottomInset } from './app-shell';
 import { FadeIn } from './motion';
+
+/** scrollTo(y): y measured from the top of the page body (below the title). */
+const ScrollToContext = createContext<(y: number) => void>(() => {});
+export const useScreenScrollTo = () => useContext(ScrollToContext);
 
 /**
  * A signed-in page: title and subtitle on the left, the shell's bell + avatar on the right (wide screens).
@@ -17,8 +21,14 @@ export function Screen({ title, subtitle, children }: { title: string; subtitle?
   const bottom = useShellBottomInset();
   const s = useScale();
   const pad = s(layout.outerMargin + space.sm);
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const bodyY = useRef(0);
+  const gapTop = s(space.xl);
+  const scrollTo = useCallback((y: number) => ref.current?.scrollTo({ y: Math.max(0, bodyY.current + gapTop + y - 12), animated: true }), [gapTop]);
+  const value = useMemo(() => scrollTo, [scrollTo]);
   return (
     <ScrollView
+      ref={ref}
       style={styles.scroll}
       contentContainerStyle={[styles.content, { padding: pad, paddingBottom: bottom + s(space.xl) }]}
       keyboardShouldPersistTaps="handled">
@@ -31,9 +41,11 @@ export function Screen({ title, subtitle, children }: { title: string; subtitle?
         </View>
         {actions}
       </View>
-      <FadeIn key={title} delay={60} style={[styles.body, { marginTop: s(space.xl), gap: s(space.lg) }]}>
-        {children}
-      </FadeIn>
+      <View onLayout={(e) => (bodyY.current = e.nativeEvent.layout.y)}>
+        <FadeIn key={title} delay={60} style={[styles.body, { marginTop: s(space.xl), gap: s(space.lg) }]}>
+          <ScrollToContext.Provider value={value}>{children}</ScrollToContext.Provider>
+        </FadeIn>
+      </View>
     </ScrollView>
   );
 }

@@ -61,11 +61,14 @@ export type PillTone = 'good' | 'bad' | 'pending' | 'info' | 'plain';
 export function Pill({ label, tone = 'plain' }: { label: string; tone?: PillTone }) {
   const s = useScale();
   const look = pillLook[tone];
+  // the outer row keeps the pill its own width in a column and centred in a row
   return (
-    <View style={[styles.pill, { paddingHorizontal: s(12), minHeight: s(28), backgroundColor: look.bg, borderColor: look.border }]}>
-      <Txt v="tiny" color={look.ink} style={{ fontSize: s(13) }}>
-        {label}
-      </Txt>
+    <View style={styles.pillWrap}>
+      <View style={[styles.pill, { paddingHorizontal: s(12), minHeight: s(28), backgroundColor: look.bg, borderColor: look.border }]}>
+        <Txt v="tiny" color={look.ink} style={{ fontSize: s(13) }}>
+          {label}
+        </Txt>
+      </View>
     </View>
   );
 }
@@ -79,14 +82,24 @@ const pillLook: Record<PillTone, { bg: string; ink: string; border: string }> = 
 };
 
 /** A selectable filter chip or tab (Browse / My organizations, All / Unread, category chips). */
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function Chip({
+  label, selected, onPress, multi = false,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  /** A multi-select chip (interests): read as a checkbox instead of a tab. */
+  multi?: boolean;
+}) {
   const s = useScale();
   const reduced = useReducedMotion();
   const { hovered, hoverProps } = useHover();
   return (
     <Pressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
+      accessibilityRole={multi ? 'checkbox' : 'tab'}
+      // aria-* so the state also reaches screen readers on web
+      aria-checked={multi ? selected : undefined}
+      aria-selected={multi ? undefined : selected}
       onPress={onPress}
       {...hoverProps}
       style={[
@@ -243,7 +256,8 @@ export function ConfirmDialog({
 const styles = createStyles({
   link: { minHeight: 24, justifyContent: 'center', cursor: 'pointer' },
   underline: { textDecorationLine: 'underline' },
-  pill: { borderRadius: radius.pill, borderWidth: 1.5, alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center' },
+  pillWrap: { flexDirection: 'row' },
+  pill: { borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   chip: {
     borderRadius: radius.pill,
     alignItems: 'center',

@@ -86,6 +86,7 @@ function Column({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
+      aria-pressed={active}
       onPress={onSelect}
       onFocus={onSelect}
       onHoverIn={onSelect}

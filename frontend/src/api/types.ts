@@ -176,3 +176,87 @@ export interface StudentDashboard {
   week: WeekDay[];
   weekPoints: number;
 }
+
+// ------------------------------------------------------------------ peers (ST-04)
+
+/** roomId (the Direct room) only when connected; avatarId left out = the neutral default. */
+export interface PeerCard {
+  studentId: string;
+  displayName: string;
+  sharedInterests: string[];
+  sharedCount: number;
+  connected: boolean;
+  roomId?: string;
+  avatarId?: string;
+}
+
+/** GET /api/student/peers. visibleInMatching is the viewer's own setting. */
+export interface PeerMatches {
+  visibleInMatching: boolean;
+  matches: PeerCard[];
+  connected: PeerCard[];
+}
+
+/** POST /api/student/peers/{studentId}/connect. message: "You connected with {name}." */
+export interface Connected {
+  studentId: string;
+  roomId?: string;
+  message: string;
+}
+
+// ------------------------------------------------------------------ chats (ST-05)
+
+/** PEER rooms are the Direct chats. */
+export type RoomType = 'LOBBY' | 'INTEREST' | 'ORGANIZATION' | 'PEER';
+
+/**
+ * One row of the chat list (sorted by the backend: LOBBY, INTEREST, ORGANIZATION, PEER, then title). locked:
+ * an interest room the student has not picked; lockedMessage is then the locked panel's text.
+ */
+export interface RoomCard {
+  roomId: string;
+  type: RoomType;
+  title: string;
+  interest?: string;
+  orgId?: string;
+  locked: boolean;
+  lockedMessage?: string;
+  lastMessage?: { senderName: string; message: string; sentAt: string };
+  avatarId?: string;
+}
+
+export interface MessageView {
+  id: number;
+  senderId: string;
+  senderName: string;
+  /** Plain text, never rendered as HTML. */
+  message: string;
+  sentAt: string;
+  mine: boolean;
+  senderAvatarId?: string;
+}
+
+/** GET /api/student/chats/{roomId}/messages?before=|after=|limit= (oldest first). */
+export interface MessagePage {
+  roomId: string;
+  type: RoomType;
+  title: string;
+  hasOlder: boolean;
+  messages: MessageView[];
+}
+
+// ------------------------------------------------------------------ my profile (ST-08)
+
+/** GET and PUT /api/student/profile. bio, avatarId and gender are left out when empty. */
+export interface MyProfile {
+  userId: string;
+  fullName: string;
+  displayName: string;
+  email: string;
+  bio?: string;
+  interests: string[];
+  visibleInMatching: boolean;
+  allInterests: string[];
+  avatarId?: string;
+  gender?: Gender;
+}

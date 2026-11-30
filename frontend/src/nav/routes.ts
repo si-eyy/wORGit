@@ -7,3 +7,8 @@ import type { Href } from 'expo-router';
 export function orgHref(orgId: string): Href {
   return `/organizations/${encodeURIComponent(orgId)}` as Href;
 }
+
+/** ST-05 with one room open (the Lobby when roomId is left out). */
+export function chatHref(roomId?: string): Href {
+  return (roomId ? `/chats?room=${encodeURIComponent(roomId)}` : '/chats') as Href;
+}

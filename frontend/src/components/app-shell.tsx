@@ -300,6 +300,7 @@ function SidebarRow({
       accessibilityRole="menuitem"
       accessibilityLabel={badge > 0 ? `${label}, ${badge} unread` : label}
       accessibilityState={{ selected: active }}
+      aria-current={active ? 'page' : undefined}
       onPress={onPress}
       {...hoverProps}
       style={({ pressed }) => [
@@ -362,6 +363,7 @@ function BottomBar({
             accessibilityRole="tab"
             accessibilityLabel={item.label}
             accessibilityState={{ selected: on }}
+            aria-selected={on}
             onPress={() => onNavigate(item.href)}
             style={[styles.barButton, on && styles.barButtonActive]}>
             <NavIcon name={item.icon} />
