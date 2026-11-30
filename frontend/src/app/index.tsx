@@ -471,7 +471,7 @@ function Closing() {
             <Text style={styles.closingLead}>Log in with your Student ID and start exploring.</Text>
           </View>
           <Icon3D name="achievements" size={wide ? 96 : 72} />
-          <Button label="Log in" onPress={() => router.push('/login')} style={styles.closingButton} />
+          <Button label="Log in" onPress={() => router.push('/login')} style={[styles.closingButton, wide && styles.closingButtonWide]} />
         </View>
       </Reveal>
     </Section>
@@ -586,4 +586,5 @@ const styles = createStyles({
   closingTitle: { color: colors.ink, fontWeight: '800', letterSpacing: -0.5 },
   closingLead: { color: colors.muted, fontSize: 16, lineHeight: 24 },
   closingButton: { alignSelf: 'flex-start', paddingHorizontal: 32, minHeight: 50 },
+  closingButtonWide: { alignSelf: 'center' },
 });

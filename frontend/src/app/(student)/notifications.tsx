@@ -1,12 +1,6 @@
-import { PlaceholderScreen } from '@/components/placeholder';
+import { NotificationsScreen } from '@/components/notifications-view';
 
-export default function NotificationsScreen() {
-  return (
-    <PlaceholderScreen
-      title="Notifications"
-      subtitle="Your latest updates."
-      screenId="ST-09 Notifications"
-      slice="3A"
-    />
-  );
+/** ST-09 Notifications. */
+export default function StudentNotificationsScreen() {
+  return <NotificationsScreen role="STUDENT" />;
 }

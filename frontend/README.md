@@ -1,4 +1,4 @@
-# wORGit app (slice 2: app shell, lavender redesign and avatars)
+# wORGit app (slices 2 and 3A: app shell, lavender redesign, avatars, first student screens)
 
 Expo SDK 58 (React Native 0.88, Expo Router, TypeScript): one codebase for Android, iOS and web.
 It talks to the Spring Boot backend in `worgit-backend` (slices 1A to 1D).
@@ -102,10 +102,59 @@ src/__tests__/        unit tests (menus per role, error routing, session, API cl
 - Background: warm cream (#FDF5EE) with pastel lavender, pink, mint and cream containers, as in your reference.
   The neutral default is the same for everyone (no gendered default), so nobody's gender shows to others unless
   they pick an avatar.
-- The weekly chart data (`week`, `weekPoints` on `GET /api/student/dashboard`) is ready; the chart itself is
-  drawn when ST-01 is built in slice 3A.
 - ASSUMED: "Later" on the gender question; Logout moved below the divider next to Minimize; the phone menu may
   now use up to 75% of the screen height (it holds the avatar card too).
+
+## Slice 3A: Dashboard, Organizations, Organization detail, Notifications
+No backend change: these screens use the endpoints of slices 1B to 1D as they are.
+
+| Screen | File | Endpoints |
+|---|---|---|
+| ST-01 Dashboard | `app/(student)/dashboard.tsx` | `GET /api/student/dashboard`, `POST .../notifications/{id}/read` |
+| ST-02 Organizations | `app/(student)/organizations.tsx` | `GET /organizations?search=&category=`, `/organizations/mine`, `/applications`, `POST .../join`, `.../apply` |
+| ST-03 Organization detail | `app/(student)/organizations/[orgId].tsx` | `GET /organizations/{id}`, `POST .../join`, `.../apply`, `DELETE .../membership` |
+| ST-09 Notifications | `app/(student)/notifications.tsx` | `GET /api/student/notifications`, `POST .../{id}/read` |
+| AD-13 Notifications | `app/admin/notifications.tsx` | `GET /api/admin/notifications`, `POST .../{id}/read` |
+
+- **ST-01**: engagement score with the participation rate as a ring ("-" with no events), Organizations joined,
+  Peers connected, Messages sent; **Your week**: engagement points per day, Monday to Sunday (one colour, one
+  baseline, bars capped at 24 px; hover, focus or tap shows a day's points and what they came from; days after
+  today have no bar); Updates (latest 3, unread dot, next badge progress, View all); Quick actions; Upcoming
+  events; My organizations. A database outage shows "Statistics are unavailable. Try again." with Try again.
+- **ST-02**: tabs Browse / My organizations / My applications (the tab is in the address, `?tab=applications`,
+  so a notification can open it); search (waits 300 ms after typing); category chips; cards with the cover
+  photo or an initials tile and their state (Joined | Approval required + Apply | Join | Pending); "My
+  application" rows for pending applications; the applications table becomes stacked cards on phone.
+  Already a member / already pending / approval needed come back from the backend and show in a banner.
+- **ST-03**: cover, overlapping logo, interest chips, About, Contact and links (mail, phone and social buttons
+  open the app or browser), Upcoming events, Your membership (Member, fee Paid / Unpaid / No fee, Open
+  organization room, Leave organization). Leave asks first.
+- **ST-09 / AD-13**: All / Unread (n), Mark all as read (markRead per item, spec section 6), tap marks read and
+  opens: peer connected -> Peer Matching, Connected tab; application -> My applications (student) or
+  Applications (staff); achievement -> My Engagement Report; avatar notice -> My Profile. The bell and the
+  sidebar badge update right away. A database outage shows the error banner with Try again.
+- Shared pieces: `components/ui.tsx` (text sizes, pills, chips, panels, empty state, banner, confirm dialog),
+  `hooks/use-load.ts`, `hooks/use-membership-actions.ts`, `lib/format.ts`, `lib/week.ts`,
+  `nav/notification-target.ts`.
+- Status pills follow spec section 11 in the lavender palette: Paid / Approved / Joined mint, Unpaid / Rejected
+  pink, Pending outlined.
+
+### ASSUMED in slice 3A
+- Confirmation banners after an action: "You joined {org}.", "Application to {org} sent. You'll get a
+  notification when it is decided.", "You left {org}."
+- Leave confirmation text: "Your messages, payments, event participation and certificates are kept. You can
+  join again later." (consequences from spec section 11).
+- Texts not in the wireframes: "No organizations yet." (no filters), "You haven't applied to any organization
+  yet.", "No upcoming events.", "No description yet.", "No contact details yet.", "No unread notifications.",
+  "Submitted, waiting for the facilitator" (the wireframe's "officer" renamed), the non-member card on ST-03
+  ("Join this organization": Join, Apply or Pending, spec section 5 says it is not wireframed), "No fee" for a
+  free organization's fee status.
+- The hint line under each notification ("Now in your Peers", "Open My applications", "See it in your
+  Engagement Report", "Choose one in My Profile", staff "Open Applications").
+- Relative times: "just now", "2 min ago", "1 h ago", "yesterday", then "03 Oct" (Manila days).
+- AD-13 (planned for 4B) is built now because it is the same screen with the staff endpoints.
+- Open organization room goes to `/chats?room={roomId}`; Chats itself is slice 3B, so for now it shows the
+  placeholder.
 
 ## Open
 - PUB-04 contact text: `SUPPORT_CONTACT` in `src/config.ts` is still the spec's "[office / email]" placeholder.
@@ -120,3 +169,10 @@ Lavender redesign and avatars: `tsc`, ESLint and 37 unit tests pass; the web bui
 against a mock API that answers like the new backend: gender question, choosing an avatar (sidebar and header
 update at once), the System Administrator's initials, phone menu, tablet sidebar, and no sideways page scrolling
 from 320 to 2560 px. Nunito is confirmed loaded on web. Not yet run: a phone or emulator, and the real backend.
+Slice 3A: `tsc`, ESLint and 47 unit tests pass (10 new: dates, relative times in Manila days, initials,
+notification targets per role, the chart's helpers). The web build was driven in headless Chrome against a
+mock API that answers like the backend: search, category chips, Join, Apply, the three tabs, Leave with
+Cancel and confirm, rejoin, an unknown organization -> SYS-04, Unread filter, opening a notification, Mark
+all as read (bell drops to 0), the facilitator's AD-13 -> AD-06, and the database-down states (dashboard and
+notifications inline, organizations -> SYS-03). All 3A pages at 320, 375, 768, 1024, 1440 and 1920 px: no
+sideways scrolling and no console errors. Not yet run against the real backend.

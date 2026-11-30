@@ -30,20 +30,38 @@ export function LogoMark({ size = 28, onRed = false }: { size?: number; onRed?: 
   );
 }
 
-/** The mark followed by "wORGit" with ORG in the primary lavender; onRed makes it all white. */
+/**
+ * The logo: the cheering-w mark stands in for the "w", followed by "ORGit" (ORG in lavender), so it reads as
+ * wORGit. The mark is sized so its w matches the capital letters and sits on the same baseline.
+ * onRed (on a coloured fill) makes it all white. mark=false gives the plain word.
+ */
 export function Logo({ onRed = false, size = 22, mark = true }: { onRed?: boolean; size?: number; mark?: boolean }) {
   const base = onRed ? colors.white : colors.ink;
   const org = onRed ? colors.white : colors.primary;
+  const markSize = Math.round(size * MARK_SCALE);
   return (
     <View
       accessible
       accessibilityRole="header"
       accessibilityLabel="wORGit"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(size * 0.3) }}>
-      {mark && <LogoMark size={Math.round(size * 1.45)} onRed={onRed} />}
-      <Text style={{ fontSize: size, ...font('800'), color: base, letterSpacing: -0.3 }}>
-        w<Text style={{ color: org }}>ORG</Text>it
+      style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+      {mark && (
+        <View style={{ marginBottom: -markSize * MARK_DROP + size * TEXT_DESCENT, marginRight: size * 0.03 }}>
+          <LogoMark size={markSize} onRed={onRed} />
+        </View>
+      )}
+      <Text style={{ fontSize: size, lineHeight: size * LINE, ...font('800'), color: base, letterSpacing: -0.3 }}>
+        {!mark && 'w'}
+        <Text style={{ color: org }}>ORG</Text>it
       </Text>
     </View>
   );
 }
+
+/** Mark size per font size, so the w is a little taller than the capitals. */
+const MARK_SCALE = 1.38;
+/** Part of the mark below the bottom of the w (viewBox 120: the w ends at about y 104). */
+const MARK_DROP = 15 / 120;
+/** Text line height and the part of the line below the baseline (Nunito). */
+const LINE = 1.25;
+const TEXT_DESCENT = 0.3;

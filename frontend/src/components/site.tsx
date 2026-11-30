@@ -12,10 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/auth/session';
 import { colors, createStyles, layout, radius, shadow, site, space } from '@/theme/tokens';
 
-import { Button } from './button';
 import { Container } from './container';
 import { transition, useHover } from './hover';
-import { LineIcon } from './icon';
+import { Icon3D, LineIcon } from './icon';
 import { Logo } from './logo';
 import { FadeIn, useReducedMotion } from './motion';
 
@@ -163,8 +162,7 @@ function SiteHeader({ links, raised, compact, showLogIn }: { links: SiteLink[]; 
         )}
 
         <View style={styles.headerEnd}>
-          {!session && !compact && !showMenu && <Button label="Log in" onPress={logIn} style={styles.headerCta} />}
-          {!session && compact && showLogIn && <Button label="Log in" variant="outline" onPress={logIn} style={styles.headerCta} />}
+          {!session && (!compact || showLogIn) && <LogInIcon onPress={logIn} />}
           {showMenu && (
             <Pressable
               accessibilityRole="button"
@@ -186,11 +184,28 @@ function SiteHeader({ links, raised, compact, showLogIn }: { links: SiteLink[]; 
                 <Text style={styles.menuText}>{link.label}</Text>
               </Pressable>
             ))}
-            {!session && <Button label="Log in" onPress={logIn} style={styles.menuCta} />}
           </Container>
         </FadeIn>
       )}
     </View>
+  );
+}
+
+/** Log in, shown as your profile icon (a round clay button); the name is read out and shown on hover. */
+function LogInIcon({ onPress }: { onPress: () => void }) {
+  const { hovered, hoverProps } = useHover();
+  const reduced = useReducedMotion();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel="Log in"
+      // web tooltip
+      {...({ title: 'Log in' } as object)}
+      onPress={onPress}
+      {...hoverProps}
+      style={[styles.logInIcon, transition(reduced), hovered && styles.logInIconHover, hovered && !reduced && styles.logInIconLift]}>
+      <Icon3D name="profile" size={32} />
+    </Pressable>
   );
 }
 
@@ -272,13 +287,23 @@ const styles = createStyles({
   navText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   underline: { position: 'absolute', left: space.md, right: space.md, bottom: 8, height: 2, borderRadius: 1, backgroundColor: colors.primary },
   headerEnd: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  headerCta: { paddingHorizontal: 26 },
+  logInIcon: {
+    width: layout.touchTarget + 2,
+    height: layout.touchTarget + 2,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    boxShadow: shadow.sm,
+    cursor: 'pointer',
+  },
+  logInIconHover: { backgroundColor: colors.primarySoft, boxShadow: shadow.md },
+  logInIconLift: { transform: [{ translateY: -2 }] },
   menuButton: { width: layout.touchTarget, height: layout.touchTarget, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, boxShadow: shadow.sm },
   menu: { borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.white },
   menuInner: { paddingVertical: space.md, gap: space.xs },
   menuItem: { minHeight: layout.touchTarget + 4, justifyContent: 'center', borderRadius: radius.item, paddingHorizontal: space.md },
   menuText: { fontSize: 16, fontWeight: '600', color: colors.ink },
-  menuCta: { marginTop: space.sm, marginBottom: space.sm },
 
   footer: { backgroundColor: colors.ink, paddingTop: 56 },
   footerTop: { gap: space.xl, paddingBottom: space.xxl },

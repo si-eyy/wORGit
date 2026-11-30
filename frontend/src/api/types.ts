@@ -43,8 +43,136 @@ export interface AvatarCatalog {
   avatars: { avatarId: string; group: AvatarGroup; label: string }[];
 }
 
-/** GET /api/student/notifications and /api/admin/notifications (only the count is used by the shell). */
+// ------------------------------------------------------------------ notifications (ST-09, AD-13)
+
+/** notifications.type. AVATAR is the one-time "you can choose your avatar" notice. */
+export type NotificationType = 'PEER_CONNECTION' | 'APPLICATION' | 'ACHIEVEMENT' | 'AVATAR';
+
+export interface NotificationView {
+  notificationId: string;
+  type: NotificationType;
+  message: string;
+  /** ISO instant. */
+  createdAt: string;
+  read: boolean;
+}
+
+/** GET /api/student/notifications and /api/admin/notifications: the newest 100. */
 export interface NotificationList {
   unread: number;
-  items: unknown[];
+  items: NotificationView[];
+}
+
+// ------------------------------------------------------------------ organizations (ST-02, ST-03)
+
+/** Five categories, which are also the five interests (interest_options). */
+export const CATEGORIES = ['Technology', 'Advocacy', 'Academic', 'Communication', 'Design'] as const;
+
+/** The card state: Joined, Approval required + Apply, Join, or a pending application. */
+export type CardState = 'JOINED' | 'APPLY' | 'JOIN' | 'PENDING';
+
+export type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+/** NONE = no payment record (a free organization). */
+export type FeeStatus = 'PAID' | 'UNPAID' | 'NONE';
+
+/** GET /api/student/organizations and /organizations/mine. Logo and cover are left out when not set. */
+export interface OrgCard {
+  orgId: string;
+  name: string;
+  category: string;
+  logoUrl?: string;
+  coverPhotoUrl?: string;
+  memberCount: number;
+  requiresApproval: boolean;
+  state: CardState;
+}
+
+/** GET /api/student/applications. dateApplied is YYYY-MM-DD. */
+export interface MyApplication {
+  applicationId: string;
+  orgId: string;
+  organizationName: string;
+  dateApplied: string;
+  status: ApplicationStatus;
+}
+
+export interface SocialLink {
+  platform: string;
+  url: string;
+}
+
+export interface OrgEvent {
+  eventId: string;
+  title: string;
+  eventDate: string;
+}
+
+/** GET /api/student/organizations/{orgId}. Empty text fields are left out. */
+export interface OrgDetail {
+  orgId: string;
+  name: string;
+  category: string;
+  logoUrl?: string;
+  coverPhotoUrl?: string;
+  memberCount: number;
+  interests: string[];
+  description?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  socialLinks: SocialLink[];
+  requiresApproval: boolean;
+  upcomingEvents: OrgEvent[];
+  /** feeStatus and roomId only for members. */
+  membership: { state: CardState; feeStatus?: FeeStatus; roomId?: string };
+}
+
+// ------------------------------------------------------------------ dashboard (ST-01)
+
+/** participationRate is left out when there are no events yet (shown as "-"). */
+export interface Stats {
+  organizations: number;
+  messages: number;
+  peers: number;
+  score: number;
+  participationRate?: number;
+}
+
+export interface NextBadge {
+  title: string;
+  threshold: number;
+  attended: number;
+  /** "5 of 10 done". */
+  progress: string;
+}
+
+export interface UpcomingEvent {
+  eventId: string;
+  title: string;
+  orgId: string;
+  organizationName: string;
+  eventDate: string;
+}
+
+/** One day of the weekly chart. points is left out for days after today. */
+export interface WeekDay {
+  date: string;
+  day: string;
+  points?: number;
+  organizations: number;
+  messages: number;
+  peers: number;
+}
+
+/** GET /api/student/dashboard. nextBadge is left out once every badge is earned. */
+export interface StudentDashboard {
+  displayName: string;
+  stats: Stats;
+  unreadNotifications: number;
+  updates: NotificationView[];
+  nextBadge?: NextBadge;
+  upcomingEvents: UpcomingEvent[];
+  myOrganizations: { orgId: string; name: string; memberCount: number }[];
+  week: WeekDay[];
+  weekPoints: number;
 }
