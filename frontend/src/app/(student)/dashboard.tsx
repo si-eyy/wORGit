@@ -317,7 +317,7 @@ function MyOrganizations({ data }: { data: StudentDashboard }) {
       <Txt v="h3" accessibilityRole="header">My organizations</Txt>
       {data.myOrganizations.length === 0 ? (
         <Panel>
-          <EmptyState text="You haven't joined any yet." action={{ label: 'Browse organizations', onPress: () => router.push('/organizations') }} />
+          <EmptyState text="You haven’t joined any yet." action={{ label: 'Browse organizations', onPress: () => router.push('/organizations') }} />
         </Panel>
       ) : (
         <Grid columns={columns} gap={s(space.lg)}>

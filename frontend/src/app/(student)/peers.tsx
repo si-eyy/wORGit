@@ -82,7 +82,7 @@ export default function PeersScreen() {
         <Panel>
           {tab === 'matches' ? (
             <View style={{ alignItems: 'center', gap: s(space.md), paddingVertical: s(12) }}>
-              <Txt v="body" color={colors.muted} style={{ textAlign: 'center' }}>No matches yet.</Txt>
+              <Txt v="body" color={colors.muted} style={{ textAlign: 'center' }}>No matches yet. Add interests or join an organization.</Txt>
               <View style={[styles.row, { gap: s(space.lg) }]}>
                 <TextLink label="Edit interests" onPress={() => router.push('/profile?section=interests')} />
                 <TextLink label="Browse organizations" onPress={() => router.push('/organizations')} />

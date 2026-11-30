@@ -8,7 +8,7 @@ import { LineIcon } from '@/components/icon';
 import { SUPPORT_CONTACT } from '@/config';
 import { colors, createStyles, type } from '@/theme/tokens';
 
-/** PUB-04 (p7). The contact placeholder is unresolved in the spec: set SUPPORT_CONTACT in src/config.ts. */
+/** PUB-04 (p7). The contact text is SUPPORT_CONTACT in src/config.ts. */
 export default function ForgotPassword() {
   return (
     <CenteredPage>

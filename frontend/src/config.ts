@@ -9,5 +9,5 @@ const fallback = Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://lo
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? fallback).replace(/\/+$/, '');
 
-/** PUB-04 placeholder: the spec leaves "[office / email]" unresolved (ask the owner). */
-export const SUPPORT_CONTACT = '[office / email]';
+/** PUB-04: who to contact for a password reset (your answer of 30 Nov; change it here). */
+export const SUPPORT_CONTACT = "the wORGit System Administrator's office";

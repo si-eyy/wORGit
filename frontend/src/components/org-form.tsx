@@ -13,6 +13,7 @@ import { parseAmount, peso } from '@/lib/staff';
 import { colors, createStyles, radius, space } from '@/theme/tokens';
 
 import { Button } from './button';
+import { ImageUpload } from './image-upload';
 import { OrgArt, OrgLogo } from './org-card';
 import { TextField } from './text-field';
 import { Banner, Chip, ChipRow, Panel, TextLink, Txt } from './ui';
@@ -43,6 +44,8 @@ export function OrgForm({ org, allFields }: { org?: Organization; allFields: boo
   const [fee, setFee] = useState(org ? peso(org.membershipFee).replace(/,/g, '') : '0.00');
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
+  const [logoUrl, setLogoUrl] = useState(org?.logoUrl);
+  const [coverUrl, setCoverUrl] = useState(org?.coverPhotoUrl);
   const locked = !allFields;
 
   function check(): Errors {
@@ -156,18 +159,23 @@ export function OrgForm({ org, allFields }: { org?: Organization; allFields: boo
 
         <Panel title="Logo and cover photo">
           <View style={[styles.media, { gap: s(space.lg) }]}>
-            <OrgLogo orgId={org?.orgId ?? 'new'} name={name || 'New'} logoUrl={org?.logoUrl} size={s(72)} />
-            <View style={{ flex: 1, minWidth: s(160) }}>
-              {org?.coverPhotoUrl ? (
-                <Image source={{ uri: org.coverPhotoUrl }} style={{ height: s(72), borderRadius: s(radius.item) }} resizeMode="cover" accessibilityIgnoresInvertColors />
+            <View style={{ gap: s(space.sm) }}>
+              <OrgLogo orgId={org?.orgId ?? 'new'} name={name || 'New'} logoUrl={logoUrl} size={s(72)} />
+              {org && <ImageUpload orgId={org.orgId} slot="logo" hasImage={!!logoUrl} onUploaded={setLogoUrl} />}
+            </View>
+            <View style={{ flex: 1, minWidth: s(160), gap: s(space.sm) }}>
+              {coverUrl ? (
+                <Image source={{ uri: coverUrl }} style={{ height: s(72), borderRadius: s(radius.item) }} resizeMode="cover" accessibilityLabel={`Cover photo of ${name}`} accessibilityIgnoresInvertColors />
               ) : (
                 <OrgArt orgId={org?.orgId ?? 'new'} name={name || 'New'} height={s(72)} rounded={s(radius.item)} showInitials={false} />
               )}
+              {org && <ImageUpload orgId={org.orgId} slot="cover" hasImage={!!coverUrl} onUploaded={setCoverUrl} />}
             </View>
           </View>
           <Txt v="small">
-            Uploading a logo or cover photo (JPEG, PNG or WebP, up to 2 MB) is added once the Supabase Storage bucket is
-            set up. Until then the initials tile is shown.
+            {org
+              ? 'JPEG, PNG or WebP, up to 2 MB. A new picture is saved at once and replaces the old one.'
+              : 'Save the organization first, then add its logo and cover photo.'}
           </Txt>
         </Panel>
       </View>
@@ -233,7 +241,7 @@ const styles = createStyles({
   col: { flex: 1, minWidth: 0 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   readOnly: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm, minHeight: 28 },
-  media: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  media: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'wrap' },
   linkRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', backgroundColor: colors.background },
   buttons: { flexDirection: 'row', flexWrap: 'wrap' },
   left: { alignSelf: 'flex-start' },

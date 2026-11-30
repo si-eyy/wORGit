@@ -43,6 +43,35 @@ export async function api<T>(method: Method, path: string, body?: unknown): Prom
     throw new ApiError(0, 'NETWORK', NETWORK_MESSAGE);
   }
 
+  return read<T>(response);
+}
+
+/**
+ * POSTs one file as multipart/form-data in the part "file" (AD-03 logo and cover). part: a File or Blob on the
+ * web, or { uri, name, type } on iOS and Android. The browser or the platform sets the multipart boundary.
+ */
+export async function apiUpload<T>(path: string, part: Blob | { uri: string; name: string; type: string }, fileName = 'image'): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (currentToken) {
+    headers.Authorization = `Bearer ${currentToken}`;
+  }
+  const form = new FormData();
+  if (typeof Blob !== 'undefined' && part instanceof Blob) {
+    form.append('file', part, fileName);
+  } else {
+    form.append('file', part as unknown as Blob);
+  }
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { method: 'POST', headers, body: form });
+  } catch {
+    throw new ApiError(0, 'NETWORK', NETWORK_MESSAGE);
+  }
+  return read<T>(response);
+}
+
+/** The JSON body (undefined for 204), or an ApiError with the backend's code, message and field. */
+async function read<T>(response: Response): Promise<T> {
   if (response.status === 204) {
     return undefined as T;
   }

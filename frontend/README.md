@@ -1,4 +1,4 @@
-# wORGit app (slices 2, 3A to 3C, 4A and 4B: shell, redesign, avatars, every student screen, every staff screen)
+# wORGit app (every screen of the spec: shell, redesign, avatars, student and staff screens, final pass)
 
 Expo SDK 58 (React Native 0.88, Expo Router, TypeScript): one codebase for Android, iOS and web.
 It talks to the Spring Boot backend in `worgit-backend` (slices 1A to 1D).
@@ -52,7 +52,7 @@ src/__tests__/        unit tests (menus per role, error routing, session, API cl
 
 ## ASSUMED in slice 2 (list them in the final summary)
 - Web keeps the session in sessionStorage (expo-secure-store has no web support): closing the tab logs out.
-- Font: the platform's system sans (the spec leaves the font open).
+- Font: the platform's system sans (the spec leaves the font open). Replaced on 29 Nov by Nunito (your choice).
 - Generic SYS-01 wording "You can't open this page" + the server's message + Go home (the PDF only shows the room
   variant). The room variant (Browse organizations / Back to Chat) is used for students on ROOM_ACCESS.
 - Login banner for an unreachable database uses the p55 text; an unreachable server shows the same banner.
@@ -193,7 +193,8 @@ No backend change: these screens use the slice 1C endpoints as they are.
   matching note, "No chats match your search.", "No direct chats yet. Connect with peers in Peer Matching.",
   "Choose a chat to start.", "Organization room" (header line), "Load older messages", "Profile saved.",
   "Interests saved.", "Password updated.", the read-only Name / Student ID / Email lines on ST-08.
-- The Matches empty state uses the p16 wording "No matches yet." with Edit interests and Browse organizations.
+- The Matches empty state: "No matches yet. Add interests or join an organization." (p16 + p46) with Edit interests
+  and Browse organizations.
 - Message bubbles (yours on the right in lavender) instead of the wireframe's plain lines; sender, time and text
   are the same.
 
@@ -272,8 +273,7 @@ No backend change: the slice 1B and 1D staff endpoints as they are. What each ro
   (40 px tall plus touch area).
 
 ### ASSUMED in slice 4A
-- Logo and cover upload: the form shows the current art and says uploads come once the Supabase Storage bucket
-  is set up (the backend has no upload endpoint yet; it needs the bucket name and whether it is public).
+- Logo and cover upload: built in the final slice (see below).
 - Applications and Payments start on "All organizations"; the dashboard starts on the first organization by name.
 - Confirmation texts: "{org} was saved.", "{org} was removed.", "{name} is now a member of {org}.", "{name}'s
   application to {org} was rejected.", "{name}'s fee for {org} is marked paid.", "Recorded {amount} from {name}
@@ -335,8 +335,31 @@ Facilitator: their own organizations; Advisers and students get SYS-01 for Chat 
   for.", "Choose a member.", "Choose an organization.", "Use the date format YYYY-MM-DD, for example 2026-03-12."
 - Role names on AD-12: System Administrator, Organization Facilitator, Faculty Adviser.
 
+## Final slice: uploads, the last open items and the full pass
+- **AD-03 logo and cover upload** (`components/image-upload.tsx`, `lib/images.ts`, `apiUpload` in `api/client.ts`):
+  "Upload logo" / "Upload cover photo" (then "Change ..."), for the System Admin and for Facilitators on their own
+  organizations. It opens the photo library (a file dialog on the web), checks JPEG / PNG / WebP and 2 MB first, sends
+  the picture to `POST /api/admin/organizations/{id}/logo` or `/cover`, and shows it at once. The backend checks again
+  (the type from the file's bytes) and stores it in your public Supabase bucket `org-media`. "Add organization" says
+  "Save the organization first, then add its logo and cover photo."
+- New dependency `expo-image-picker` ~58.0.10 (the SDK 58 version, included in Expo Go): run `npm install` after
+  copying `package.json` and `package-lock.json`. `app.json` gets its plugin with the photo-library text and no
+  camera or microphone permission.
+- **PUB-04** (and the landing FAQ): "Contact the System Administrator at the wORGit System Administrator's office
+  with your Student ID." (`SUPPORT_CONTACT` in `src/config.ts`; your answer of 30 Nov.)
+- **iOS icon**: `app.json` no longer points iOS at `assets/expo.icon` (the Expo template's icon); iOS now uses the
+  same wORGit `assets/images/icon.png` as Android and the web. The `assets/expo.icon` folder is unused and can be deleted.
+- **p46 empty states** word for word: "You haven’t joined any yet." (curly apostrophe as in p46) and the Matches
+  line above; `__tests__/final.test.ts` checks all twelve p46 texts in their screens.
+
+### ASSUMED in the final slice
+- Uploads only on an existing organization (after its first save); no "remove picture" (only replace).
+- iOS: the picker hands over JPEG instead of HEIC (`preferredAssetRepresentationMode: Compatible`).
+- Upload messages: "Logo saved.", "Cover photo saved.", the backend's four messages, and the hint "JPEG, PNG or
+  WebP, up to 2 MB. A new picture is saved at once and replaces the old one."
+
 ## Open
-- PUB-04 contact text: `SUPPORT_CONTACT` in `src/config.ts` is still the spec's "[office / email]" placeholder.
+- Nothing open in the app itself. The decisions still worth confirming are in FINAL_SUMMARY.md.
 
 ## Verification status
 In the authoring sandbox: `tsc` clean (with typed routes), ESLint (eslint-config-expo) clean, 34 unit tests pass,
@@ -387,3 +410,12 @@ allowed before the 3-day limit, hidden after it), unknown event -> SYS-04, profi
 name, password checks) for all three staff roles, and SYS-01 for Advisers and students. Every 4B page for the
 System Admin and a Facilitator at 320, 375, 768, 1024, 1440 and 1920 px: no sideways scrolling, no console
 errors. The 3A, 3B, 4A and member removal checks still pass. Not yet run against the real backend.
+Final slice: `tsc`, ESLint and 99 unit tests pass (17 new: picture rules, the contact text, the twelve p46 empty
+states word for word). Uploads in headless Chrome against a mock API that checks like the backend (11 checks): new
+organization asks to save first, PNG logo, JPEG cover, over 2 MB refused before sending, a GIF named .png refused by
+its content, pictures kept after reload, a Facilitator on their own organization, the student page showing them, and
+"Uploads are not set up yet." All earlier click-throughs pass again on the final build (3A 18, 3B 27, 4A 40, member
+removal 8, 4B 53). Full pass: every one of the 29 screens for the public, a student, the System Admin, a
+Facilitator and an Adviser at 320, 375, 640 (200% zoom of 1280), 768, 1024, 1440 and 1920 px (388 page loads): no
+sideways scrolling, no page errors, nothing cut off at the right edge; wrong-role pages open SYS-01 (17 checks).
+`expo export` builds the web, iOS and Android bundles. Not yet run: a phone or emulator, and the real backend.

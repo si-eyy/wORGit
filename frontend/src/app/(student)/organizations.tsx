@@ -137,7 +137,7 @@ function MineTab() {
   if ((orgs.data ?? []).length === 0) {
     return (
       <Panel>
-        <EmptyState text="You haven't joined any yet." action={{ label: 'Browse organizations', onPress: () => router.setParams({ tab: undefined }) }} />
+        <EmptyState text="You haven’t joined any yet." action={{ label: 'Browse organizations', onPress: () => router.setParams({ tab: undefined }) }} />
       </Panel>
     );
   }
