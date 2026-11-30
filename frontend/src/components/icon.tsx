@@ -2,7 +2,8 @@ import {
   Bell, CalendarDays, ChartColumn, ClipboardList, House, LayoutGrid, LogOut, MessageSquare, ShieldCheck, User,
   UserSearch, Users, Wallet, type LucideIcon,
 } from 'lucide-react-native';
-import { Image, View, type ImageSourcePropType } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 
 import type { IconName } from '@/nav/items';
 import { colors, layout, radius } from '@/theme/tokens';
@@ -29,6 +30,7 @@ export const icons3d = {
   eventsAttended: require('../../assets/icons/events-attended.png'),
   engagementScore: require('../../assets/icons/engagement-score.png'),
   locked: require('../../assets/icons/locked.png'),
+  delete: require('../../assets/icons/delete.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type Icon3DName = keyof typeof icons3d;
@@ -64,6 +66,49 @@ const lineIcons: Record<IconName, LucideIcon> = {
   calendar: CalendarDays,
   moderation: ShieldCheck,
 };
+
+/**
+ * A round button that is only a 3D icon (Remove on AD-02 and AD-04). danger (the default) sits on a soft red
+ * disc with a red glow, so a destructive action stands out; the glow deepens on hover. label is what screen
+ * readers say and the web tooltip shows; the touch area is 44 px.
+ */
+export function IconButton({
+  name, label, onPress, size = 30, tone = 'danger',
+}: {
+  name: Icon3DName;
+  label: string;
+  onPress: () => void;
+  size?: number;
+  tone?: 'danger' | 'plain';
+}) {
+  const [hovered, setHovered] = useState(false);
+  const box = Math.max(layout.touchTarget, size + 14);
+  const danger = tone === 'danger';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...({ title: label } as object)}
+      onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={({ pressed }) => [
+        { width: box, height: box, borderRadius: box / 2, alignItems: 'center', justifyContent: 'center', cursor: 'pointer' } as object,
+        danger && {
+          backgroundColor: hovered || pressed ? '#F9C9D5' : '#FBD9E2',
+          borderWidth: 2,
+          borderColor: 'rgba(184, 48, 76, 0.55)',
+          boxShadow: hovered || pressed
+            ? '0px 8px 18px rgba(184, 48, 76, 0.45)'
+            : '0px 4px 12px rgba(184, 48, 76, 0.32)',
+        },
+        !danger && (hovered || pressed) && { backgroundColor: colors.primarySoft },
+        pressed && { transform: [{ scale: 0.96 }] },
+      ]}>
+      <Icon3D name={name} size={size} />
+    </Pressable>
+  );
+}
 
 /** A 3D icon (decorative: the text next to it carries the meaning). */
 export function Icon3D({ name, size = 32 }: { name: Icon3DName; size?: number }) {

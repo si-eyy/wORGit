@@ -45,8 +45,14 @@ export interface AvatarCatalog {
 
 // ------------------------------------------------------------------ notifications (ST-09, AD-13)
 
-/** notifications.type. AVATAR is the one-time "you can choose your avatar" notice. */
-export type NotificationType = 'PEER_CONNECTION' | 'APPLICATION' | 'ACHIEVEMENT' | 'AVATAR';
+/**
+ * notifications.type. AVATAR is the one-time "you can choose your avatar" notice; MEMBERSHIP: the System
+ * Administrator removed the student from an organization (with the optional reason).
+ */
+export type NotificationType = 'PEER_CONNECTION' | 'APPLICATION' | 'ACHIEVEMENT' | 'AVATAR' | 'MEMBERSHIP';
+
+/** The optional reason for removing a member (AD-04); OTHER takes a note of up to 150 characters. */
+export type RemovalReason = 'INACTIVE' | 'LEFT_UNIVERSITY' | 'ASKED_TO_LEAVE' | 'UNPAID_FEE' | 'OTHER';
 
 export interface NotificationView {
   notificationId: string;
@@ -311,4 +317,128 @@ export interface CertificateView {
   organizationName: string;
   dateIssued: string;
   type: string;
+}
+
+// ------------------------------------------------------------------ staff (AD-01 to AD-07)
+
+export interface OrgRef {
+  orgId: string;
+  name: string;
+}
+
+/** GET /api/admin/dashboard?orgId=. scope ALL: System Administrator (totals, needsAttention). MANAGED: the others. */
+export interface AdminDashboard {
+  scope: 'ALL' | 'MANAGED';
+  totals?: { students: number; organizations: number; messages: number; connections: number };
+  needsAttention?: { pendingApplications: number; unpaidFees: number; eventsThisWeek: number };
+  organizations?: OrgRef[];
+  selectedOrgId?: string;
+  tiles?: { members: number; pendingApplications: number; unpaidFees: number; eventsThisWeek: number };
+  membersPerOrganization: { orgId: string; name: string; members: number }[];
+  readOnly: boolean;
+}
+
+/** GET /api/admin/organizations?search=. The can* flags say which buttons this person gets. */
+export interface StaffOrgRow {
+  orgId: string;
+  name: string;
+  category: string;
+  memberCount: number;
+  requiresApproval: boolean;
+  membershipFee: number;
+  canEditProfile: boolean;
+  canEditAllFields: boolean;
+  canRemove: boolean;
+}
+
+/** GET /api/admin/organizations/{orgId} (the AD-03 form). */
+export interface Organization {
+  orgId: string;
+  name: string;
+  category: string;
+  description?: string;
+  logoUrl?: string;
+  coverPhotoUrl?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  requiresApproval: boolean;
+  membershipFee: number;
+  interests: string[];
+  socialLinks: SocialLink[];
+  memberCount: number;
+}
+
+/** POST / PUT body of AD-03 (logo and cover are uploaded separately). */
+export interface OrgInput {
+  name: string;
+  category: string;
+  description: string;
+  requiresApproval: boolean;
+  membershipFee: number;
+  contactEmail: string;
+  contactPhone: string;
+  interests: string[];
+  socialLinks: SocialLink[];
+}
+
+export interface RemovalImpact {
+  members: number;
+  events: number;
+  certificates: number;
+  applications: number;
+  payments: number;
+}
+
+export interface MemberView {
+  studentId: string;
+  fullName: string;
+  joinedOn: string;
+  feeStatus: FeeStatus;
+}
+
+export interface StaffApplication {
+  applicationId: string;
+  studentId: string;
+  studentName: string;
+  orgId: string;
+  organizationName: string;
+  dateApplied: string;
+  status: ApplicationStatus;
+}
+
+/** GET /api/admin/applications?status=&orgId=: counts for the tabs and the rows of the chosen status. */
+export interface ApplicationList {
+  pending: number;
+  approved: number;
+  rejected: number;
+  items: StaffApplication[];
+}
+
+export type PaymentStatus = 'PAID' | 'UNPAID';
+
+/** GET /api/admin/payments?orgId=. datePaid left out while unpaid. */
+export interface Payment {
+  paymentId: string;
+  studentId: string;
+  studentName: string;
+  orgId: string;
+  organizationName: string;
+  amount: number;
+  datePaid?: string;
+  status: PaymentStatus;
+}
+
+export interface StudentRef {
+  studentId: string;
+  fullName: string;
+  displayName: string;
+}
+
+/** GET /api/admin/students/{studentId}/summary (read-only). */
+export interface StudentSummary {
+  studentId: string;
+  fullName: string;
+  displayName: string;
+  stats: Stats;
+  interests: string[];
 }

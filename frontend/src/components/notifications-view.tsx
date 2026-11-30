@@ -29,6 +29,7 @@ const art: Record<NotificationType, Icon3DName> = {
   APPLICATION: 'applications',
   ACHIEVEMENT: 'achievements',
   AVATAR: 'profile',
+  MEMBERSHIP: 'organizations',
 };
 
 /** ST-09 (students) and AD-13 (Facilitator, Adviser): All / Unread, tap to mark read and open, Mark all as read. */

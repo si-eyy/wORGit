@@ -17,6 +17,8 @@ export function notificationTarget(role: Role, type: NotificationType): { href: 
       return student ? { href: '/report', hint: 'See it in your Engagement Report' } : null;
     case 'AVATAR':
       return { href: student ? '/profile' : '/admin/profile', hint: 'Choose one in My Profile' };
+    case 'MEMBERSHIP':
+      return student ? { href: '/organizations?tab=mine', hint: 'Open My organizations' } : null;
     default:
       return null;
   }

@@ -9,8 +9,10 @@ type Variant = 'primary' | 'outline' | 'ghost' | 'inverse';
 
 /** Pill buttons (spec section 11), at least 44 px tall. On web they lift slightly on hover. */
 export function Button({
-  label, onPress, variant = 'primary', disabled = false, busy = false, style, accessibilityHint,
+  label, onPress, variant = 'primary', disabled = false, busy = false, style, accessibilityHint, size = 'regular',
 }: {
+  /** small: table row actions (40 px tall, with extra touch area around it). */
+  size?: 'regular' | 'small';
   label: string;
   onPress?: () => void;
   variant?: Variant;
@@ -30,9 +32,11 @@ export function Button({
       accessibilityHint={accessibilityHint}
       disabled={inactive}
       onPress={onPress}
+      hitSlop={size === 'small' ? 4 : undefined}
       {...hoverProps}
       style={({ pressed }) => [
         styles.base,
+        size === 'small' && styles.small,
         styles[variant],
         transition(reduced),
         lifted && hoverStyles[variant],
@@ -44,7 +48,7 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={variant === 'primary' ? colors.white : colors.ink} />
       ) : (
-        <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
+        <Text style={[styles.label, size === 'small' && styles.smallLabel, labelStyles[variant]]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -67,6 +71,8 @@ const styles = createStyles({
   inactive: { opacity: 0.6 },
   pressed: { opacity: 0.85, transform: [{ translateY: 0 }] },
   label: { fontSize: 15, fontWeight: '700' },
+  small: { minHeight: 40, paddingHorizontal: 16 },
+  smallLabel: { fontSize: 14 },
 });
 
 const hoverStyles = createStyles({

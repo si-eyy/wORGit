@@ -17,3 +17,16 @@ export function chatHref(roomId?: string): Href {
 export function certificateHref(certificateId: string): Href {
   return `/certificate/${encodeURIComponent(certificateId)}` as Href;
 }
+
+/** AD-03 for one organization. */
+export function orgEditHref(orgId: string): Href {
+  return `/admin/organizations/${encodeURIComponent(orgId)}` as Href;
+}
+
+/** AD-04 Members of one organization. */
+export function orgMembersHref(orgId: string): Href {
+  return `/admin/organizations/${encodeURIComponent(orgId)}/members` as Href;
+}
+
+/** AD-03 "Add organization". */
+export const orgNewHref = '/admin/organizations/new' as Href;

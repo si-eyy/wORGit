@@ -1,4 +1,4 @@
-# wORGit app (slices 2 and 3A to 3C: app shell, lavender redesign, avatars, every student screen)
+# wORGit app (slices 2, 3A to 3C and 4A: shell, redesign, avatars, every student screen, staff management)
 
 Expo SDK 58 (React Native 0.88, Expo Router, TypeScript): one codebase for Android, iOS and web.
 It talks to the Spring Boot backend in `worgit-backend` (slices 1A to 1D).
@@ -226,6 +226,63 @@ No backend change: `GET /api/student/report` and `GET /api/student/certificates/
 - The certificate page sits outside the student area so staff can use it too; the backend still decides who may
   see which certificate.
 
+## Slice 4A: staff management (AD-01 to AD-07)
+No backend change: the slice 1B and 1D staff endpoints as they are. What each role sees comes from
+`lib/staff.ts` (mirrors the backend's Permissions matrix; the backend still decides).
+
+| Screen | File | Endpoints |
+|---|---|---|
+| AD-01 Dashboard | `app/admin/dashboard.tsx` | `GET /api/admin/dashboard?orgId=` |
+| AD-02 Organizations | `app/admin/organizations.tsx` | `GET /organizations?search=`, `GET /organizations/{id}/removal-impact`, `DELETE /organizations/{id}` |
+| AD-03 Organization form | `app/admin/organizations/new.tsx`, `[orgId]/index.tsx`, `components/org-form.tsx` | `POST /organizations`, `GET` and `PUT /organizations/{id}` |
+| AD-04 Members | `app/admin/organizations/[orgId]/members.tsx` | `GET /organizations/{id}/members?search=`, `DELETE .../members/{studentId}` |
+| AD-05 Student Summary | `app/admin/student-summary.tsx` | `GET /students?search=`, `GET /students/{id}/summary` |
+| AD-06 Applications | `app/admin/applications.tsx` | `GET /applications?status=&orgId=`, `POST /applications/{id}/approve` and `/reject` |
+| AD-07 Payments | `app/admin/payments.tsx` | `GET /payments?orgId=`, `POST /payments/record`, `POST /payments/{id}/mark-paid` |
+
+- **AD-01**: System Admin: Students, Organizations, Messages, Connections (thousands with commas), Members per
+  organization (one bar per organization, largest first, count at the end; first 8 and Show all), Needs
+  attention (each line opens its page). Facilitator and Adviser: "Organization: ... Change", Members, Pending
+  applications, Unpaid fees, Events this week, links to Applications and Payments (and Events for the
+  Facilitator), Members per organization. Advisers see "View only". Not managing any organization says so.
+- **AD-02**: search; System Admin: Add organization, the Fee column, Members / Edit / Remove; Facilitator:
+  their organizations, Members / Edit; Adviser: Members only. Remove asks first and shows what goes with it
+  (members, events, applications, payment records); with issued certificates it explains that it cannot be
+  removed (the backend refuses too).
+- **AD-03**: System Admin: every field. Facilitator: name, category, approval and fee are shown read-only and
+  sent back unchanged (the backend refuses any change to them); they edit description, interests, contact and
+  social links. "Name is required.", the 250-character limits, fee as a number, links starting with http(s)://
+  are checked before saving; the backend's messages (duplicate name, ...) show next to their field.
+- **AD-04**: Name / Student ID / Joined / Fee (Paid, Unpaid, No fee), Summary for everyone, Remove for the System
+  Administrator: the delete icon asks first and offers an optional reason (No reason, Inactive, Left the
+  university, Asked to leave, Did not pay the fee, Other with a note of up to 150 characters). The student gets a
+  MEMBERSHIP notification "You were removed from {org}. Reason: ..." that opens My organizations. Messages,
+  payments, participation and certificates are kept. Needs the backend change and migration of 30 Nov.
+- Remove on AD-02 and AD-04 is your delete icon (`assets/icons/delete.png`) on a red disc with a red glow, at
+  the top right of each row (above Members / Edit) or phone card (`IconButton` in `components/icon.tsx`).
+- **AD-05** (System Admin, Adviser): starts empty; search by name or Student ID; one match opens at once, several
+  give a list; "No student found for that search." (p46). The summary: name, ID, View only, the five numbers
+  and the interests. Facilitators get the same summary from the Summary buttons (a dialog), as the spec says.
+- **AD-06**: Pending (n) / Approved / Rejected, an organization filter ("All organizations" by default), Approve /
+  Reject (System Admin, Facilitator), Summary. Approving adds the member at once.
+- **AD-07**: the record form (System Admin, Facilitator) needs one organization: Member (chosen from its members,
+  with their fee status), Amount (the organization's fee filled in), Date (today in Manila), Record. Mark paid on
+  unpaid rows. Advisers: the list only.
+- Tables become stacked cards on phone (`components/data-table.tsx`); row buttons are the new small button size
+  (40 px tall plus touch area).
+
+### ASSUMED in slice 4A
+- Logo and cover upload: the form shows the current art and says uploads come once the Supabase Storage bucket
+  is set up (the backend has no upload endpoint yet; it needs the bucket name and whether it is public).
+- Applications and Payments start on "All organizations"; the dashboard starts on the first organization by name.
+- Confirmation texts: "{org} was saved.", "{org} was removed.", "{name} is now a member of {org}.", "{name}'s
+  application to {org} was rejected.", "{name}'s fee for {org} is marked paid.", "Recorded {amount} from {name}
+  for {org}.", "{name} was removed from {org}."
+- Texts not in the wireframes: "You don't manage any organization yet...", "No approved applications yet.", "No
+  rejected applications.", "No member matches your search.", "Search by name or Student ID to see a student's
+  summary.", "Choose an organization above to record a payment.", "Check the fields marked in red."
+- Approve and Reject do not ask first (the spec asks for confirmations on Leave, Remove and Delete only).
+
 ## Open
 - PUB-04 contact text: `SUPPORT_CONTACT` in `src/config.ts` is still the spec's "[office / email]" placeholder.
 
@@ -259,3 +316,12 @@ Slice 3C: `tsc`, ESLint and 61 unit tests pass (4 new). Report and certificates 
 and 1920 px: no sideways scrolling, no console errors; the no-events report; View opens the certificate and
 Back returns to the report; an unknown certificate opens SYS-04; printing gives one A4 landscape page with
 only the certificate. The 3A and 3B click-throughs still pass.
+Slice 4A: `tsc`, ESLint and 70 unit tests pass (9 new: the role table, subtitles, amounts, dates, routes). 42
+checks in headless Chrome against a mock API that answers like the backend, as all three roles: System Admin
+(dashboard and Needs attention, add organization with every validation, duplicate name, remove blocked by
+certificates, remove with counts, members, summary dialog, remove member, approve, reject, status tabs, mark
+paid, record with member, amount and date checks, student search, not found, several results, summary),
+Facilitator (organization switch, own list without add or remove, locked fields, save, no add page, no
+summary page, record form) and Adviser (view only everywhere, no edit page, summary limited to their
+students). Every 4A page for all three roles at 320, 375, 768, 1024 and 1920 px: no sideways scrolling, no
+console errors. Not yet run against the real backend.

@@ -10,7 +10,7 @@ import { Txt } from './ui';
 /**
  * A pastel number card (ST-01, ST-06): the number and its label on the left, the 3D icon on the right.
  * row: one full-width row (narrow screens, so labels never break mid-word). small: tighter, for narrow grids.
- * value: a count (animated, shown with two digits) or ready text such as "72%" or "-".
+ * value: a count (animated; two digits below 10, thousands with commas: 5,240) or ready text such as "72%" or "-".
  */
 export function StatTile({
   tone, icon, value, label, row = false, small = false,
@@ -24,7 +24,7 @@ export function StatTile({
 }) {
   const s = useScale();
   const counted = useCountUp(typeof value === 'number' ? value : 0, typeof value === 'number');
-  const shown = typeof value === 'number' ? String(counted).padStart(2, '0') : value;
+  const shown = typeof value === 'number' ? (counted < 10 ? String(counted).padStart(2, '0') : counted.toLocaleString('en-US')) : value;
   if (row) {
     return (
       <View

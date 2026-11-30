@@ -211,8 +211,10 @@ export function Skeleton({ height, style }: { height: number; style?: StyleProp<
 
 /** Leave, Remove and Delete always ask first (spec section 11). */
 export function ConfirmDialog({
-  visible, title, message, confirmLabel, busy, error, onConfirm, onCancel,
+  visible, title, message, confirmLabel, busy, error, onConfirm, onCancel, children,
 }: {
+  /** Extra controls between the message and the buttons (the optional removal reason). */
+  children?: ReactNode;
   visible: boolean;
   title: string;
   message: string;
@@ -236,6 +238,7 @@ export function ConfirmDialog({
               <Txt v="body" color={colors.muted}>
                 {message}
               </Txt>
+              {children}
               {!!error && (
                 <Txt v="label" role="alert" color={colors.danger}>
                   {error}

@@ -47,6 +47,8 @@ describe('notifications open the related screen (spec section 6)', () => {
     expect(notificationTarget('STUDENT', 'APPLICATION')?.href).toBe('/organizations?tab=applications');
     expect(notificationTarget('STUDENT', 'ACHIEVEMENT')?.href).toBe('/report');
     expect(notificationTarget('STUDENT', 'AVATAR')?.href).toBe('/profile');
+    expect(notificationTarget('STUDENT', 'MEMBERSHIP')).toEqual({ href: '/organizations?tab=mine', hint: 'Open My organizations' });
+    expect(notificationTarget('ORGANIZATION_FACILITATOR', 'MEMBERSHIP')).toBeNull();
   });
 
   it('staff: applications open AD-06; peer and achievement types only mark read', () => {
@@ -58,7 +60,7 @@ describe('notifications open the related screen (spec section 6)', () => {
   });
 
   it('every target is a page the role may open', () => {
-    for (const type of ['PEER_CONNECTION', 'APPLICATION', 'ACHIEVEMENT', 'AVATAR'] as const) {
+    for (const type of ['PEER_CONNECTION', 'APPLICATION', 'ACHIEVEMENT', 'AVATAR', 'MEMBERSHIP'] as const) {
       for (const role of ['STUDENT', 'ORGANIZATION_FACILITATOR', 'FACULTY_ADVISER'] as const) {
         const t = notificationTarget(role, type);
         if (t) expect(canOpen(role, t.href.split('?')[0])).toBe(true);

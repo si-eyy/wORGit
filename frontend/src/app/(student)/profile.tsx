@@ -272,7 +272,7 @@ function InterestsCard({ profile, onSaved }: { profile: MyProfile; onSaved: (p: 
             setDone(false);
           }}
           accessibilityLabel="Show me in Peer Matching"
-          trackColor={{ false: colors.line, true: colors.primary }}
+          trackColor={{ false: '#CFC6E3', true: colors.primary }}
           thumbColor={colors.white}
           {...({ activeThumbColor: colors.white } as object)}
         />
