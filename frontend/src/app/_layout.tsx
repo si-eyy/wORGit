@@ -29,7 +29,7 @@ export default function RootLayout() {
 /**
  * Who may open what (checked again by the backend on every request):
  * - public: landing, log in, forgot password, the SYS pages;
- * - signed in as a student: the (student) area; signed in as staff: /admin.
+ * - signed in as a student: the (student) area; signed in as staff: /admin; either: a certificate (ST-07).
  * Signed out -> Log in. Signed in but the other role's area -> SYS-01 (spec section 2, ASSUMED there).
  */
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
@@ -58,6 +58,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="service-error" />
       <Stack.Screen name="page-not-found" />
       <Stack.Protected guard={signedIn} redirectTo="/login">
+        {/* ST-07: students see their own, staff the ones of events they manage (checked by the backend) */}
+        <Stack.Screen name="certificate/[certificateId]" />
         <Stack.Protected guard={student} redirectTo="/access-denied">
           <Stack.Screen name="(student)" />
         </Stack.Protected>

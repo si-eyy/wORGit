@@ -12,3 +12,8 @@ export function orgHref(orgId: string): Href {
 export function chatHref(roomId?: string): Href {
   return (roomId ? `/chats?room=${encodeURIComponent(roomId)}` : '/chats') as Href;
 }
+
+/** ST-07, the printable certificate (students from ST-06; staff from AD-11 "View"). */
+export function certificateHref(certificateId: string): Href {
+  return `/certificate/${encodeURIComponent(certificateId)}` as Href;
+}

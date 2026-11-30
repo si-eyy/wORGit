@@ -13,6 +13,7 @@ import { Icon3D, LineIcon, type Icon3DName } from '@/components/icon';
 import { useCountUp, useReducedMotion } from '@/components/motion';
 import { EMPTY_NOTIFICATIONS, NotificationRow } from '@/components/notifications-view';
 import { Screen } from '@/components/screen';
+import { StatTile } from '@/components/stat-tile';
 import { Banner, EmptyState, Panel, Skeleton, TextLink, Txt } from '@/components/ui';
 import { WeekChart } from '@/components/week-chart';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
@@ -62,7 +63,7 @@ export default function DashboardScreen() {
     const tileRow = (
       <View style={[stackTiles ? { gap: s(space.sm) } : styles.row, { gap: s(desktop ? space.lg : space.md) }, topRow && { flex: 3 }]}>
         {tiles.map((t) => (
-          <StatTile key={t.label} {...t} compact={stackTiles} />
+          <StatTile key={t.label} {...t} row={stackTiles} small={bp === 'tablet'} />
         ))}
       </View>
     );
@@ -174,42 +175,6 @@ function ScoreCard({ score, rate }: { score: number; rate?: number }) {
         {(!phone || width >= 360) && <Icon3D name="engagementScore" size={phone ? s(60) : s(108)} />}
       </View>
     </Panel>
-  );
-}
-
-/** Number and label on the left, the 3D icon on the right; both centred vertically. */
-function StatTile({ tone, icon, value, label, compact }: { tone: PastelName; icon: Icon3DName; value: number; label: string; compact: boolean }) {
-  const s = useScale();
-  const shown = useCountUp(value, true);
-  const number = String(shown).padStart(2, '0');
-  // tablet tiles are narrow: a smaller icon keeps "Organizations" on one line
-  const tablet = useBreakpoint() === 'tablet';
-  if (compact) {
-    // phone: one full-width row per number, so labels are never cut mid-word
-    return (
-      <View
-        accessible
-        accessibilityLabel={`${label}: ${value}`}
-        style={[styles.tileRow, { backgroundColor: pastel[tone].bg, padding: s(12), paddingHorizontal: s(16), borderRadius: s(radius.item), gap: s(14) }]}>
-        <View style={{ flex: 1 }}>
-          <Txt v="number" style={{ fontSize: s(30), lineHeight: s(36), fontVariant: ['tabular-nums'] }}>{number}</Txt>
-          <Txt v="label" color={pastel[tone].ink}>{label}</Txt>
-        </View>
-        <Icon3D name={icon} size={s(58)} />
-      </View>
-    );
-  }
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label}: ${value}`}
-      style={[styles.tile, { backgroundColor: pastel[tone].bg, padding: s(tablet ? 14 : 18), borderRadius: s(radius.card), gap: s(10) }]}>
-      <View style={{ flex: 1, minWidth: 0, gap: s(4) }}>
-        <Txt v="number" style={{ fontSize: s(tablet ? 36 : 42), lineHeight: s(tablet ? 42 : 48), fontVariant: ['tabular-nums'] }}>{number}</Txt>
-        <Txt v="label" color={pastel[tone].ink} style={tablet && { fontSize: s(13), lineHeight: s(18) }}>{label}</Txt>
-      </View>
-      <Icon3D name={icon} size={s(tablet ? 48 : 68)} />
-    </View>
   );
 }
 
@@ -396,8 +361,6 @@ const styles = createStyles({
   score: { flexDirection: 'row', alignItems: 'center' },
   scoreWrap: { flexWrap: 'wrap' },
   ringLabel: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  tile: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', boxShadow: shadow.pastelCard },
-  tileRow: { flexDirection: 'row', alignItems: 'center', boxShadow: shadow.pastelCard },
   badge: { backgroundColor: pastel.cream.bg },
   track: { backgroundColor: colors.white, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: pastel.cream.accent, borderRadius: radius.pill },

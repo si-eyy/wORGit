@@ -9,6 +9,16 @@ export function shortDate(isoDate: string): string {
   return `${m[3]} ${MONTHS[Number(m[2]) - 1] ?? ''}`.trim();
 }
 
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+  'October', 'November', 'December'];
+
+/** "2026-03-14" -> "14 March 2026" (the certificate's date line). */
+export function longDate(isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!m) return isoDate;
+  return `${Number(m[3])} ${LONG_MONTHS[Number(m[2]) - 1] ?? ''} ${m[1]}`;
+}
+
 /** "2026-03-12" -> { day: "12", month: "Mar" } for the date tiles of Upcoming events. */
 export function dateParts(isoDate: string): { day: string; month: string } {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);

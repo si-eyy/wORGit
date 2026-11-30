@@ -1,4 +1,4 @@
-# wORGit app (slices 2, 3A and 3B: app shell, lavender redesign, avatars, student screens)
+# wORGit app (slices 2 and 3A to 3C: app shell, lavender redesign, avatars, every student screen)
 
 Expo SDK 58 (React Native 0.88, Expo Router, TypeScript): one codebase for Android, iOS and web.
 It talks to the Spring Boot backend in `worgit-backend` (slices 1A to 1D).
@@ -197,6 +197,35 @@ No backend change: these screens use the slice 1C endpoints as they are.
 - Message bubbles (yours on the right in lavender) instead of the wireframe's plain lines; sender, time and text
   are the same.
 
+## Slice 3C: My Engagement Report and Certificate
+No backend change: `GET /api/student/report` and `GET /api/student/certificates/{id}` (slice 1D) as they are.
+
+- **ST-06** (`app/(student)/report.tsx`), the four numbered parts of p21:
+  1. Personal Statistic Summary: Orgs, Messages, Peers, Score, Participation as pastel number cards (the shared
+     `components/stat-tile.tsx`, also used by the dashboard), "Score = orgs x 10 + messages x 2 + peers x 5";
+     participation shows "-" with no events. Five cards in a row from 1280 px, three per row below that, one
+     per row under 720 px.
+  2. Achievements: "First Event · 12 Mar" when earned, "10 Events Attended (locked)" otherwise.
+  3. Events joined: Event / Organization / Date / Role / Attended (stacked cards on phone); empty: "No events
+     yet. Participation shows as a dash." (p46).
+  4. Certificates: ID / Event / Type / Issued / View.
+  A database outage shows "Statistics are unavailable. Try again." (p46) with Try again.
+- **ST-07** (`app/certificate/[certificateId].tsx`, `/certificate/CERT-0001`): Back and Print, then the
+  certificate: the logo mark, "WORGIT · BATANGAS STATE UNIVERSITY", the title, "This certifies that", the name,
+  the backend's text ("attended {event}, organized by {org}" or "for serving as Organizer of {event}, {org}"),
+  "Role: Event Organizer" on Appreciation, "Issued 14 March 2026 · ID CERT-0001". Serif text (spec section 11)
+  uses the system serif (Georgia on web and iOS), so nothing new is installed. No app frame, as in p22-23.
+  Print stylesheet: only the certificate, one A4 landscape page, colours kept. Staff will open the same page
+  from AD-11 "View" in slice 4B (it reads `/api/admin/certificates/{id}` for them); a certificate that is not
+  yours opens SYS-04.
+
+### ASSUMED in slice 3C
+- Print is on web only; the phone app shows "Open wORGit in a browser to print." (printing on phones would
+  need the expo-print package).
+- "No certificates yet. They are issued after events you attend."
+- The certificate page sits outside the student area so staff can use it too; the backend still decides who may
+  see which certificate.
+
 ## Open
 - PUB-04 contact text: `SUPPORT_CONTACT` in `src/config.ts` is still the spec's "[office / email]" placeholder.
 
@@ -226,3 +255,7 @@ interests -> save -> the room opens, at least one interest, bio too long, profil
 updates), wrong current password, short new password, password updated, unknown room -> SYS-01. Peers, Chats
 (list, room, locked room) and My Profile at 320, 375, 768, 1024 and 1920 px: no sideways scrolling, no
 console errors. Not yet run against the real backend or on a phone.
+Slice 3C: `tsc`, ESLint and 61 unit tests pass (4 new). Report and certificates at 320, 375, 768, 1024, 1440
+and 1920 px: no sideways scrolling, no console errors; the no-events report; View opens the certificate and
+Back returns to the report; an unknown certificate opens SYS-04; printing gives one A4 landscape page with
+only the certificate. The 3A and 3B click-throughs still pass.

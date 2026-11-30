@@ -260,3 +260,55 @@ export interface MyProfile {
   avatarId?: string;
   gender?: Gender;
 }
+
+// ------------------------------------------------------------------ engagement report (ST-06) and certificate (ST-07)
+
+export type EventRole = 'ORGANIZER' | 'ATTENDEE';
+
+/** dateEarned is left out while the badge is locked. */
+export interface AchievementView {
+  title: string;
+  threshold: number;
+  earned: boolean;
+  dateEarned?: string;
+}
+
+export interface JoinedEvent {
+  eventId: string;
+  title: string;
+  organizationName: string;
+  eventDate: string;
+  role: EventRole;
+  attended: boolean;
+}
+
+/** type: "Participation" or "Appreciation". */
+export interface CertificateRow {
+  certificateId: string;
+  eventTitle: string;
+  type: string;
+  dateIssued: string;
+}
+
+/** GET /api/student/report. */
+export interface EngagementReport {
+  studentId: string;
+  fullName: string;
+  stats: Stats;
+  achievements: AchievementView[];
+  events: JoinedEvent[];
+  certificates: CertificateRow[];
+}
+
+/** GET /api/student/certificates/{id} and /api/admin/certificates/{id}. roleLine only on Appreciation. */
+export interface CertificateView {
+  certificateId: string;
+  title: string;
+  studentName: string;
+  text: string;
+  roleLine?: string;
+  eventTitle: string;
+  organizationName: string;
+  dateIssued: string;
+  type: string;
+}
