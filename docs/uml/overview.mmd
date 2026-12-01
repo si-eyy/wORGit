@@ -1,0 +1,313 @@
+---
+title: wORGit Class Diagram v5 (overview of the built system) - TriCatchers
+---
+classDiagram
+direction TB
+
+namespace Accounts {
+  class Role {
+    <<enumeration>>
+    STUDENT
+    ORGANIZATION_FACILITATOR
+    FACULTY_ADVISER
+    SYSTEM_ADMINISTRATOR
+    +isAdmin() boolean
+    +homeScreen() String
+  }
+  class UserAccount {
+    <<record>>
+    -String userId
+    -String fullName
+    -String displayName
+    -String email
+    -String passwordHash
+    -Role role
+    -Set~UUID~ managedOrgIds
+  }
+  class AuthenticatedUser {
+    <<record>>
+    -String userId
+    -String displayName
+    -Role role
+    -Set~UUID~ managedOrgIds
+    +from(UserAccount account)$ AuthenticatedUser
+    +canManage(UUID orgId) boolean
+  }
+  class StudentProfile {
+    <<record>>
+    -String userId
+    -String bio
+    -boolean visibleInMatching
+    -List~String~ interests
+    -Gender gender
+    -String avatarId
+  }
+  class Permissions {
+    <<utility>>
+    -Map#lt;Role, Set#lt;Capability#gt;#gt; MATRIX$
+    +has(Role role, Capability c)$ boolean
+    +requireGlobal(AuthenticatedUser u, Capability c)$ void
+    +requireForOrg(AuthenticatedUser u, Capability c, UUID orgId)$ void
+    +requireStudent(AuthenticatedUser u)$ void
+    +visibleOrgIds(AuthenticatedUser u)$ Set~UUID~
+  }
+  class Capability {
+    <<enumeration>>
+    VIEW_DASHBOARD
+    EDIT_ORGANIZATION_PROFILE
+    REVIEW_APPLICATIONS
+    RECORD_PAYMENTS
+    MANAGE_EVENTS
+    MODERATE_CHAT
+    ... 18 values in all
+  }
+  class Rules {
+    <<utility>>
+    +int MIN_PASSWORD_LENGTH = 8$
+    +int MAX_MESSAGE_LENGTH = 300$
+    +int MAX_DISPLAY_NAME_LENGTH = 30$
+    +int MAX_BIO_LENGTH = 150$
+    +requireValidMessage(String raw)$ String
+    +requireValidDisplayName(String raw)$ String
+    +requireInterests(Collection~String~ chosen, Set~String~ allowed)$ Set~String~
+    +engagementScore(int orgs, int messages, int peers)$ int
+    +participationRate(int attended, int joined)$ OptionalInt
+  }
+}
+
+namespace Organizations {
+  class Organization {
+    <<record>>
+    -UUID orgId
+    -String name
+    -String category
+    -String description
+    -String logoUrl
+    -String coverPhotoUrl
+    -boolean requiresApproval
+    -BigDecimal membershipFee
+    -List~SocialLink~ socialLinks
+    -int memberCount
+  }
+  class SocialLink {
+    <<record>>
+    -String platform
+    -String url
+  }
+  class MembershipApplication["Rows.Application"] {
+    <<record>>
+    -UUID applicationId
+    -String studentId
+    -UUID orgId
+    -LocalDate dateApplied
+    -ApplicationStatus status
+  }
+  class PaymentRecord["Rows.Payment"] {
+    <<record>>
+    -UUID paymentId
+    -String studentId
+    -UUID orgId
+    -BigDecimal amount
+    -LocalDate datePaid
+    -PaymentStatus status
+  }
+}
+
+namespace Chat {
+  class ChatRoom["PeopleRows.Room"] {
+    <<record>>
+    -UUID roomId
+    -RoomType type
+    -String name
+    -String interest
+    -UUID orgId
+    -String studentAId
+    -String studentBId
+  }
+  class ChatMessage["PeopleRows.ChatMessage"] {
+    <<record>>
+    -long id
+    -UUID roomId
+    -String senderId
+    -String message
+    -Instant sentAt
+  }
+  class Notification["PeopleRows.Notification"] {
+    <<record>>
+    -UUID notificationId
+    -NotificationType type
+    -String message
+    -Instant createdAt
+    -boolean read
+  }
+}
+
+namespace Events {
+  class Event["EventRows.EventInfo"] {
+    <<record>>
+    -UUID eventId
+    -String title
+    -UUID orgId
+    -LocalDate eventDate
+    -String description
+  }
+  class Participant["EventRows.Participant"] {
+    <<record>>
+    -String studentId
+    -EventRole role
+    -boolean attended
+    -String certificateId
+  }
+  class Certificate {
+    <<abstract>>
+    -String certificateId
+    -String studentName
+    -String eventTitle
+    -String organizationName
+    -LocalDate dateIssued
+    +of(CertificateType t, ...)$ Certificate
+    +getTitle()* String
+    +getCertificateText()* String
+    +getRoleLine()* String
+  }
+  class ParticipationCertificate["Certificate.Participation"] {
+    +getTitle() String
+    +getCertificateText() String
+    +getRoleLine() String
+  }
+  class OrganizerCertificate["Certificate.Organizer"] {
+    +getTitle() String
+    +getCertificateText() String
+    +getRoleLine() String
+  }
+  class Achievements {
+    <<utility>>
+    +List~Milestone~ MILESTONES$
+    +earned(int attended)$ List~Milestone~
+    +next(int attended)$ Optional~Milestone~
+  }
+}
+
+namespace Services {
+  class MembershipService {
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -NotificationRepository notifications
+    +join(AuthenticatedUser s, UUID orgId) void
+    +apply(AuthenticatedUser s, UUID orgId) void
+    +leave(AuthenticatedUser s, UUID orgId) void
+    +removeMember(AuthenticatedUser a, UUID orgId, String studentId, MemberRemoval r) void
+  }
+  class EventService {
+    -EventAdminRepository events
+    -AchievementRepository achievements
+    +create(AuthenticatedUser a, EventInput in) UUID
+    +addParticipant(AuthenticatedUser a, UUID eventId, ParticipantInput in) EventDetail
+    +saveAttendance(AuthenticatedUser a, UUID eventId, AttendanceInput in) EventDetail
+    +delete(AuthenticatedUser a, UUID eventId) void
+  }
+  class CertificateService {
+    -CertificateRepository certificates
+    -EventService eventService
+    +generateFor(AuthenticatedUser a, UUID eventId, String studentId) CertificateView
+    +generateForAll(AuthenticatedUser a, UUID eventId) GenerationResult
+  }
+  class ChatService {
+    -ChatRepository chats
+    +rooms(AuthenticatedUser s) List~RoomCard~
+    +send(AuthenticatedUser s, UUID roomId, NewMessage body) MessageView
+  }
+  class OrgImageService {
+    -OrganizationRepository orgs
+    -ImageStorage storage
+    +upload(AuthenticatedUser a, UUID orgId, ImageSlot slot, byte[] content) OrgImage
+  }
+}
+
+namespace Persistence {
+  class OrganizationRepository {
+    <<interface>>
+    +findOrganization(UUID orgId) Optional~Organization~
+    +insertOrganization(OrgInput input) UUID
+    +updateImage(UUID orgId, ImageSlot slot, String url) void
+  }
+  class JdbcOrganizationRepository {
+    -JdbcClient jdbc
+  }
+  class ImageStorage {
+    <<interface>>
+    +isConfigured() boolean
+    +upload(String path, byte[] content, String type) String
+    +deleteByUrl(String publicUrl) void
+  }
+  class SupabaseImageStorage {
+    -String base
+    -String bucket
+    -HttpClient http
+  }
+}
+
+namespace Errors {
+  class ApiException {
+    <<abstract>>
+    +httpStatus()* int
+    +code()* String
+    +field() String
+  }
+  class InvalidInputException {
+    -String field
+    +httpStatus() int
+  }
+  class ForbiddenException {
+    +httpStatus() int
+  }
+  class CertificateNotEligibleException {
+    +httpStatus() int
+  }
+}
+
+%% inheritance (generalization)
+Certificate <|-- ParticipationCertificate
+Certificate <|-- OrganizerCertificate
+ApiException <|-- InvalidInputException
+ApiException <|-- ForbiddenException
+InvalidInputException <|-- CertificateNotEligibleException
+
+%% realization (interface implementation)
+OrganizationRepository <|.. JdbcOrganizationRepository
+ImageStorage <|.. SupabaseImageStorage
+
+%% composition (the part cannot exist without the whole)
+Organization "1" *-- "0..*" SocialLink : contact links
+Organization "1" *-- "1" ChatRoom : organization room
+ChatRoom "1" *-- "0..*" ChatMessage : contains
+Organization "1" *-- "0..*" Event : holds
+Event "1" *-- "0..*" Participant : participants
+
+%% aggregation (independent parts)
+Organization "0..*" o-- "0..*" StudentProfile : members
+
+%% association
+UserAccount "1" --> "1" Role : has
+UserAccount "1" -- "0..1" StudentProfile : profile of
+StudentProfile "1" -- "0..*" MembershipApplication : submits
+StudentProfile "1" -- "0..*" PaymentRecord : pays
+Organization "1" -- "0..*" MembershipApplication : reviews
+Organization "1" -- "0..*" PaymentRecord : records
+UserAccount "1" -- "0..*" Notification : receives
+Participant "1" -- "0..1" Certificate : earns
+Permissions --> Capability : grants per role
+
+%% dependency (uses)
+AuthenticatedUser ..> UserAccount : built from
+MembershipService ..> Permissions : checks
+EventService ..> Permissions : checks
+EventService ..> Achievements : awards milestones
+CertificateService ..> Certificate : creates
+CertificateService --> EventService
+CertificateService ..> CertificateNotEligibleException : throws
+ChatService ..> Rules : validates message
+MembershipService --> OrganizationRepository
+OrgImageService --> OrganizationRepository
+OrgImageService --> ImageStorage
+Permissions ..> ForbiddenException : throws

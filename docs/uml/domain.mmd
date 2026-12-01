@@ -1,0 +1,145 @@
+---
+title: wORGit v5 - domain types (enumerations and input records)
+---
+classDiagram
+direction LR
+  class ApplicationStatus {
+    <<enumeration>>
+    PENDING
+    APPROVED
+    REJECTED
+  }
+  class AvatarGroup {
+    <<enumeration>>
+    MALE
+    FEMALE
+    NEUTRAL
+  }
+  class Capability {
+    <<enumeration>>
+    VIEW_DASHBOARD
+    VIEW_ORGANIZATIONS
+    VIEW_MEMBERS
+    VIEW_STUDENT_SUMMARY
+    OPEN_STUDENT_SUMMARY_PAGE
+    VIEW_APPLICATIONS
+    VIEW_PAYMENTS
+    VIEW_NOTIFICATIONS
+    EDIT_OWN_ADMIN_PROFILE
+    CREATE_ORGANIZATION
+    REMOVE_ORGANIZATION
+    EDIT_ORGANIZATION_ALL_FIELDS
+    EDIT_ORGANIZATION_PROFILE
+    REMOVE_MEMBER
+    REVIEW_APPLICATIONS
+    RECORD_PAYMENTS
+    MANAGE_EVENTS
+    MODERATE_CHAT
+  }
+  class CertificateType {
+    <<enumeration>>
+    PARTICIPATION
+    ORGANIZER
+    +forRole(EventRole role)$ CertificateType
+  }
+  class EventRole {
+    <<enumeration>>
+    ORGANIZER
+    ATTENDEE
+  }
+  class FeeStatus {
+    <<enumeration>>
+    PAID
+    UNPAID
+    NONE
+  }
+  class Gender {
+    <<enumeration>>
+    MALE
+    FEMALE
+    PREFER_NOT_TO_SAY
+    +preferredGroup() AvatarGroup
+    +parse(String value)$ Optional~Gender~
+  }
+  class ImageSlot {
+    <<enumeration>>
+    LOGO
+    COVER
+    -String column
+    -String fileStem
+    +column() String
+    +fileStem() String
+    +fromPath(String segment)$ ImageSlot
+  }
+  class NotificationType {
+    <<enumeration>>
+    PEER_CONNECTION
+    APPLICATION
+    ACHIEVEMENT
+    AVATAR
+    MEMBERSHIP
+  }
+  class PaymentStatus {
+    <<enumeration>>
+    UNPAID
+    PAID
+  }
+  class RemovalReason {
+    <<enumeration>>
+    INACTIVE
+    LEFT_UNIVERSITY
+    ASKED_TO_LEAVE
+    UNPAID_FEE
+    OTHER
+    -String label
+    +label() String
+  }
+  class Role {
+    <<enumeration>>
+    STUDENT
+    ORGANIZATION_FACILITATOR
+    FACULTY_ADVISER
+    SYSTEM_ADMINISTRATOR
+    +isAdmin() boolean
+    +homeScreen() String
+    +fromAdminRole(String value)$ Optional~Role~
+  }
+  class RoomType {
+    <<enumeration>>
+    LOBBY
+    INTEREST
+    ORGANIZATION
+    PEER
+  }
+  class OrgInput {
+    <<record>>
+    -String name
+    -String category
+    -String description
+    -boolean requiresApproval
+    -BigDecimal membershipFee
+    -String contactEmail
+    -String contactPhone
+    -List~String~ interests
+    -List~SocialLink~ socialLinks
+  }
+  class OrgSummary {
+    <<record>>
+    -UUID orgId
+    -String name
+    -String category
+    -String logoUrl
+    -String coverPhotoUrl
+    -boolean requiresApproval
+    -BigDecimal membershipFee
+    -int memberCount
+  }
+  class SocialLink {
+    <<record>>
+    -String platform
+    -String url
+  }
+  Gender ..> AvatarGroup : preferredGroup()
+  CertificateType ..> EventRole : forRole()
+  OrgInput ..> SocialLink
+  Role ..> Capability : granted through Permissions

@@ -1,0 +1,232 @@
+---
+title: wORGit v5 - service layer (business logic)
+---
+classDiagram
+direction LR
+namespace AccountsAndPeople {
+  class AuthService {
+    <<service>>
+    -UserRepository users
+    -PasswordEncoder encoder
+    -JwtService jwt
+    -LoginRateLimiter limiter
+    -AvatarService avatars
+    -String dummyHash
+    +login(String rawId, String rawPassword, String clientIp) LoginResult
+  }
+  class AccountService {
+    <<service>>
+    -UserRepository users
+    -ProfileRepository profiles
+    -OrganizationRepository orgs
+    -PasswordEncoder encoder
+    -AvatarRepository avatars
+    +changePassword(AuthenticatedUser user, PeopleViews.PasswordChange change) void
+    +adminProfile(AuthenticatedUser actor) PeopleViews.AdminProfile
+    +updateAdminProfile(AuthenticatedUser actor, PeopleViews.AdminProfileInput input) PeopleViews.AdminProfile
+  }
+  class ProfileService {
+    <<service>>
+    -ProfileRepository profiles
+    -OrganizationRepository orgs
+    +get(AuthenticatedUser student) PeopleViews.MyProfile
+    +update(AuthenticatedUser student, PeopleViews.ProfileInput input) PeopleViews.MyProfile
+  }
+  class AvatarService {
+    <<service>>
+    -AvatarRepository avatars
+    -NotificationRepository notifications
+    +catalog(AuthenticatedUser actor) AvatarViews.AvatarCatalog
+    +choose(AuthenticatedUser actor, AvatarViews.AvatarInput input) AvatarViews.AvatarCatalog
+    +setGender(AuthenticatedUser actor, AvatarViews.GenderInput input) AvatarViews.AvatarCatalog
+    +onLogin(UserAccount user) AvatarRows.AvatarState
+  }
+  class PeerService {
+    <<service>>
+    -PeerRepository peers
+    -ProfileRepository profiles
+    -NotificationRepository notifications
+    +matches(AuthenticatedUser student) PeopleViews.PeerMatches
+    +connect(AuthenticatedUser student, String peerId) PeopleViews.Connected
+  }
+  class NotificationService {
+    <<service>>
+    -NotificationRepository notifications
+    +list(AuthenticatedUser user) PeopleViews.NotificationList
+    +markRead(AuthenticatedUser user, UUID notificationId) void
+  }
+}
+namespace Organizations {
+  class OrganizationService {
+    <<service>>
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -ApplicationRepository applications
+    -PaymentRepository payments
+    -EventRepository events
+    -Clock clock
+    +browse(AuthenticatedUser student, String search, String category) List~Views.OrgCard~
+    +mine(AuthenticatedUser student) List~Views.OrgCard~
+    +myApplications(AuthenticatedUser student) List~Views.MyApplication~
+    +detail(AuthenticatedUser student, UUID orgId) Views.OrgDetail
+    +listForStaff(AuthenticatedUser actor, String search) List~Views.StaffOrgRow~
+    +getForStaff(AuthenticatedUser actor, UUID orgId) Organization
+    +create(AuthenticatedUser actor, OrgInput input) UUID
+    +update(AuthenticatedUser actor, UUID orgId, OrgInput input) void
+    +removalImpact(AuthenticatedUser actor, UUID orgId) Rows.RemovalImpact
+    +remove(AuthenticatedUser actor, UUID orgId) void
+  }
+  class MembershipService {
+    <<service>>
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -ApplicationRepository applications
+    -PaymentRepository payments
+    -NotificationRepository notifications
+    -UserRepository users
+    -Clock clock
+    +join(AuthenticatedUser student, UUID orgId) void
+    +apply(AuthenticatedUser student, UUID orgId) void
+    +leave(AuthenticatedUser student, UUID orgId) void
+    +addMemberWithFee(Organization org, String studentId) void
+    +members(AuthenticatedUser actor, UUID orgId, String search) List~Views.MemberView~
+    +removeMember(AuthenticatedUser actor, UUID orgId, String studentId, Views.MemberRemoval removal) void
+  }
+  class ApplicationService {
+    <<service>>
+    -ApplicationRepository applications
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -MembershipService membershipService
+    -NotificationRepository notifications
+    -UserRepository users
+    +list(AuthenticatedUser actor, ApplicationStatus status, UUID orgId) Views.ApplicationList
+    +approve(AuthenticatedUser actor, UUID applicationId) void
+    +reject(AuthenticatedUser actor, UUID applicationId) void
+  }
+  class PaymentService {
+    <<service>>
+    -PaymentRepository payments
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -UserRepository users
+    -Clock clock
+    +list(AuthenticatedUser actor, UUID orgId) List~Rows.Payment~
+    +record(AuthenticatedUser actor, RecordInput in) void
+    +markPaid(AuthenticatedUser actor, UUID paymentId) void
+  }
+  class OrgImageService {
+    <<service>>
+    -OrganizationRepository orgs
+    -ImageStorage storage
+    +upload(AuthenticatedUser actor, UUID orgId, ImageSlot slot, byte[] content) Views.OrgImage
+  }
+}
+namespace Chat {
+  class ChatService {
+    <<service>>
+    -ChatRepository chats
+    -ProfileRepository profiles
+    -MembershipRepository members
+    -OrganizationRepository orgs
+    +rooms(AuthenticatedUser student) List~PeopleViews.RoomCard~
+    +messages(AuthenticatedUser student, UUID roomId, Long before, Long after, Integer limit) PeopleViews.MessagePage
+    +send(AuthenticatedUser student, UUID roomId, PeopleViews.NewMessage body) PeopleViews.MessageView
+  }
+  class ChatModerationService {
+    <<service>>
+    -ChatRepository chats
+    -OrganizationRepository orgs
+    +rooms(AuthenticatedUser actor) List~PeopleViews.RoomCard~
+    +messages(AuthenticatedUser actor, UUID roomId, Long before, Long after, Integer limit) PeopleViews.MessagePage
+    +deleteMessage(AuthenticatedUser actor, long messageId) void
+  }
+}
+namespace EventsAndInsights {
+  class EventService {
+    <<service>>
+    -EventAdminRepository events
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -AchievementRepository achievements
+    -NotificationRepository notifications
+    -UserRepository users
+    -Clock clock
+    +list(AuthenticatedUser actor, UUID orgId) List~EventRows.EventListRow~
+    +create(AuthenticatedUser actor, EventViews.EventInput in) UUID
+    +detail(AuthenticatedUser actor, UUID eventId) EventViews.EventDetail
+    +addParticipant(AuthenticatedUser actor, UUID eventId, EventViews.ParticipantInput in) EventViews.EventDetail
+    +removeParticipant(AuthenticatedUser actor, UUID eventId, String studentId) EventViews.EventDetail
+    +saveAttendance(AuthenticatedUser actor, UUID eventId, EventViews.AttendanceInput in) EventViews.EventDetail
+    +delete(AuthenticatedUser actor, UUID eventId) void
+    +requireManaged(AuthenticatedUser actor, UUID eventId) EventRows.EventInfo
+    +participantOrNull(UUID eventId, String studentId) EventRows.Participant
+  }
+  class CertificateService {
+    <<service>>
+    -CertificateRepository certificates
+    -EventAdminRepository events
+    -EventService eventService
+    -Clock clock
+    +generateFor(AuthenticatedUser actor, UUID eventId, String studentId) EventViews.CertificateView
+    +generateForAll(AuthenticatedUser actor, UUID eventId) EventViews.GenerationResult
+    +get(AuthenticatedUser user, String certificateId) EventViews.CertificateView
+  }
+  class ReportService {
+    <<service>>
+    -StatsRepository stats
+    -EventAdminRepository events
+    -AchievementRepository achievements
+    -CertificateRepository certificates
+    -NotificationRepository notifications
+    -OrganizationRepository orgs
+    -MembershipRepository members
+    -ProfileRepository profiles
+    -Clock clock
+    +dashboard(AuthenticatedUser student) EventViews.StudentDashboard
+    +report(AuthenticatedUser student) EventViews.EngagementReport
+  }
+  class DashboardService {
+    <<service>>
+    -StatsRepository stats
+    -Clock clock
+    +dashboard(AuthenticatedUser actor, UUID orgId) EventViews.AdminDashboard
+  }
+  class StudentSummaryService {
+    <<service>>
+    -StatsRepository stats
+    -ProfileRepository profiles
+    -Clock clock
+    +search(AuthenticatedUser actor, String text) List~EventRows.StudentRef~
+    +summary(AuthenticatedUser actor, String studentId) EventViews.StudentSummary
+  }
+}
+  class ImageStorage {
+    <<interface>>
+    +isConfigured() boolean
+    +upload(String path, byte[] content, String contentType) String
+    +deleteByUrl(String publicUrl) void
+  }
+  class JwtService {
+  }
+  class LoginRateLimiter {
+  }
+  class StorageUnavailableException {
+  }
+  class Achievements {
+    <<utility>>
+  }
+  class Certificate {
+    <<abstract>>
+  }
+
+  ApplicationService --> MembershipService : approves into
+  CertificateService --> EventService : checks event rights
+  AuthService --> AvatarService : first-login state
+  OrgImageService --> ImageStorage
+  AuthService ..> JwtService : issues token
+  AuthService ..> LoginRateLimiter : locks after 5 failures
+  OrgImageService ..> StorageUnavailableException : throws
+  EventService ..> Achievements : awards milestones
+  CertificateService ..> Certificate : creates
+  note "Every service also uses Permissions for role and organization checks, and the repository interfaces typed in its fields (see the persistence diagram)."

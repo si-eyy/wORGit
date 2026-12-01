@@ -1,0 +1,207 @@
+---
+title: wORGit v5 - web layer and security
+---
+classDiagram
+direction LR
+  class AdminApplicationController {
+    <<RestController>>
+    -ApplicationService applications
+    +list(AuthenticatedUser me, ApplicationStatus status, UUID orgId) Views.ApplicationList
+    +approve(AuthenticatedUser me, UUID id) void
+    +reject(AuthenticatedUser me, UUID id) void
+  }
+  class AdminEventController {
+    <<RestController>>
+    -EventService events
+    -CertificateService certificates
+    +list(AuthenticatedUser me, UUID orgId) List~EventRows.EventListRow~
+    +create(AuthenticatedUser me, EventViews.EventInput body) EventViews.CreatedEvent
+    +detail(AuthenticatedUser me, UUID eventId) EventViews.EventDetail
+    +delete(AuthenticatedUser me, UUID eventId) void
+    +addParticipant(AuthenticatedUser me, UUID eventId, EventViews.ParticipantInput body) EventViews.EventDetail
+    +removeParticipant(AuthenticatedUser me, UUID eventId, String studentId) EventViews.EventDetail
+    +saveAttendance(AuthenticatedUser me, UUID eventId, EventViews.AttendanceInput body) EventViews.EventDetail
+    +generateFor(AuthenticatedUser me, UUID eventId, String studentId) EventViews.CertificateView
+    +generateForAll(AuthenticatedUser me, UUID eventId) EventViews.GenerationResult
+    +certificate(AuthenticatedUser me, String certificateId) EventViews.CertificateView
+  }
+  class AdminInsightsController {
+    <<RestController>>
+    -DashboardService dashboards
+    -StudentSummaryService summaries
+    +dashboard(AuthenticatedUser me, UUID orgId) EventViews.AdminDashboard
+    +search(AuthenticatedUser me, String search) List~EventRows.StudentRef~
+    +summary(AuthenticatedUser me, String studentId) EventViews.StudentSummary
+  }
+  class AdminOrganizationController {
+    <<RestController>>
+    -OrganizationService organizations
+    -MembershipService memberships
+    -OrgImageService images
+    +list(AuthenticatedUser me, String search) List~Views.StaffOrgRow~
+    +create(AuthenticatedUser me, OrgInput body) Views.CreatedOrg
+    +get(AuthenticatedUser me, UUID orgId) Organization
+    +update(AuthenticatedUser me, UUID orgId, OrgInput body) void
+    +uploadImage(AuthenticatedUser me, UUID orgId, String slot, MultipartFile file) Views.OrgImage
+    +removalImpact(AuthenticatedUser me, UUID orgId) Rows.RemovalImpact
+    +remove(AuthenticatedUser me, UUID orgId) void
+    +members(AuthenticatedUser me, UUID orgId, String search) List~Views.MemberView~
+    +removeMember(AuthenticatedUser me, UUID orgId, String studentId, Views.MemberRemoval body) void
+  }
+  class AdminPaymentController {
+    <<RestController>>
+    -PaymentService payments
+    +list(AuthenticatedUser me, UUID orgId) List~Rows.Payment~
+    +record(AuthenticatedUser me, PaymentService.RecordInput body) void
+    +markPaid(AuthenticatedUser me, UUID paymentId) void
+  }
+  class AdminPeopleController {
+    <<RestController>>
+    -AccountService accounts
+    -ChatModerationService moderation
+    -NotificationService notifications
+    -AvatarService avatars
+    +profile(AuthenticatedUser me) PeopleViews.AdminProfile
+    +updateProfile(AuthenticatedUser me, PeopleViews.AdminProfileInput body) PeopleViews.AdminProfile
+    +changePassword(AuthenticatedUser me, PeopleViews.PasswordChange body) void
+    +avatarCatalog(AuthenticatedUser me) AvatarViews.AvatarCatalog
+    +chooseAvatar(AuthenticatedUser me, AvatarViews.AvatarInput body) AvatarViews.AvatarCatalog
+    +setGender(AuthenticatedUser me, AvatarViews.GenderInput body) AvatarViews.AvatarCatalog
+    +rooms(AuthenticatedUser me) List~PeopleViews.RoomCard~
+    +messages(AuthenticatedUser me, UUID roomId, Long before, Long after, Integer limit) PeopleViews.MessagePage
+    +deleteMessage(AuthenticatedUser me, long messageId) void
+    +notifications(AuthenticatedUser me) PeopleViews.NotificationList
+    +markRead(AuthenticatedUser me, UUID notificationId) void
+  }
+  class AuthController {
+    <<RestController>>
+    -AuthService auth
+    +login(LoginRequest body, HttpServletRequest request) LoginResponse
+  }
+  class StudentEngagementController {
+    <<RestController>>
+    -ReportService reports
+    -CertificateService certificates
+    +dashboard(AuthenticatedUser me) EventViews.StudentDashboard
+    +report(AuthenticatedUser me) EventViews.EngagementReport
+    +certificate(AuthenticatedUser me, String certificateId) EventViews.CertificateView
+  }
+  class StudentOrganizationController {
+    <<RestController>>
+    -OrganizationService organizations
+    -MembershipService memberships
+    +browse(AuthenticatedUser me, String search, String category) List~Views.OrgCard~
+    +mine(AuthenticatedUser me) List~Views.OrgCard~
+    +myApplications(AuthenticatedUser me) List~Views.MyApplication~
+    +detail(AuthenticatedUser me, UUID orgId) Views.OrgDetail
+    +join(AuthenticatedUser me, UUID orgId) void
+    +apply(AuthenticatedUser me, UUID orgId) void
+    +leave(AuthenticatedUser me, UUID orgId) void
+  }
+  class StudentPeopleController {
+    <<RestController>>
+    -ProfileService profiles
+    -AccountService accounts
+    -PeerService peers
+    -ChatService chats
+    -NotificationService notifications
+    -AvatarService avatars
+    +profile(AuthenticatedUser me) PeopleViews.MyProfile
+    +updateProfile(AuthenticatedUser me, PeopleViews.ProfileInput body) PeopleViews.MyProfile
+    +changePassword(AuthenticatedUser me, PeopleViews.PasswordChange body) void
+    +avatarCatalog(AuthenticatedUser me) AvatarViews.AvatarCatalog
+    +chooseAvatar(AuthenticatedUser me, AvatarViews.AvatarInput body) AvatarViews.AvatarCatalog
+    +setGender(AuthenticatedUser me, AvatarViews.GenderInput body) AvatarViews.AvatarCatalog
+    +peers(AuthenticatedUser me) PeopleViews.PeerMatches
+    +connect(AuthenticatedUser me, String studentId) PeopleViews.Connected
+    +rooms(AuthenticatedUser me) List~PeopleViews.RoomCard~
+    +messages(AuthenticatedUser me, UUID roomId, Long before, Long after, Integer limit) PeopleViews.MessagePage
+    +send(AuthenticatedUser me, UUID roomId, PeopleViews.NewMessage body) PeopleViews.MessageView
+    +notifications(AuthenticatedUser me) PeopleViews.NotificationList
+    +markRead(AuthenticatedUser me, UUID notificationId) void
+  }
+  class GlobalExceptionHandler {
+    <<RestControllerAdvice>>
+    -Clock clock
+    +handleApi(ApiException ex) ResponseEntity~ErrorResponse~
+    +handleDataAccess(DataAccessException ex) ResponseEntity~ErrorResponse~
+    +handleTooLarge(MaxUploadSizeExceededException ex) ResponseEntity~ErrorResponse~
+    +handleBadRequest(Exception ex) ResponseEntity~ErrorResponse~
+    +handleNotFound(Exception ex) ResponseEntity~ErrorResponse~
+    +handleAccessDenied(Exception ex) ResponseEntity~ErrorResponse~
+    +handleUnauthenticated(Exception ex) ResponseEntity~ErrorResponse~
+    +handleUnexpected(Exception ex) ResponseEntity~ErrorResponse~
+  }
+  class ErrorResponse {
+    <<record>>
+    -int status
+    -String code
+    -String message
+    -String field
+    -Instant timestamp
+  }
+  class SecurityConfig {
+    <<Configuration>>
+    ~passwordEncoder() PasswordEncoder
+    ~filterChain(HttpSecurity http, JwtService jwt, UserRepository users, JsonErrorWriter errors) SecurityFilterChain
+    ~corsConfigurationSource(AppProperties props) CorsConfigurationSource
+  }
+  class JwtAuthFilter {
+    <<filter>>
+    -JwtService jwt
+    -UserRepository users
+    -JsonErrorWriter errors
+    #doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) void
+    -toAuthentication(UserAccount account)$ UsernamePasswordAuthenticationToken
+  }
+  class OncePerRequestFilter["OncePerRequestFilter (Spring)"] {
+    <<abstract>>
+    #doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)* void
+  }
+  class JwtService {
+    <<component>>
+    -SecretKey key
+    -Duration ttl
+    -String issuer
+    -Clock clock
+    +issue(UserAccount user) IssuedToken
+    +parseUserId(String token) Optional~String~
+  }
+  class LoginRateLimiter {
+    <<component>>
+    -int CLEANUP_THRESHOLD$
+    -int maxFailures
+    -Duration window
+    -Clock clock
+    -Map#lt;String, Deque#lt;Instant#gt;#gt; failures
+    +checkAllowed(String userId, String ip) void
+    +recordFailure(String userId, String ip) void
+    +reset(String userId, String ip) void
+  }
+  class JsonErrorWriter {
+    <<component>>
+    -ObjectMapper mapper
+    -Clock clock
+    +write(HttpServletResponse response, int status, String code, String message) void
+  }
+  class AppProperties {
+    <<record>>
+    -Jwt jwt
+    -Login login
+    -Cors cors
+  }
+  class IssuedToken {
+    <<record>>
+    -String token
+    -Instant expiresAt
+  }
+  OncePerRequestFilter <|-- JwtAuthFilter
+  SecurityConfig ..> JwtAuthFilter : creates
+  JwtAuthFilter --> JwtService : reads token
+  JwtAuthFilter --> JsonErrorWriter : 401 answer
+  JwtService ..> IssuedToken : issues
+  JwtService ..> AppProperties : secret, ttl
+  LoginRateLimiter ..> AppProperties : limits
+  SecurityConfig ..> AppProperties : CORS origins
+  GlobalExceptionHandler ..> ErrorResponse : returns
+  AuthController ..> GlobalExceptionHandler : errors handled by

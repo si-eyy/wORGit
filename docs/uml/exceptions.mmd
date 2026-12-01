@@ -1,0 +1,80 @@
+---
+title: wORGit v5 - exception hierarchy (HTTP status and error code each one maps to)
+---
+classDiagram
+direction TB
+  class ApiException {
+    <<abstract>>
+    #ApiException(String message)
+    #ApiException(String message, Throwable cause)
+    +httpStatus()* int
+    +code()* String
+    +field() String
+  }
+  class AuthenticationException {
+    +httpStatus() int = 401
+    +code() String = AUTHENTICATION_FAILED
+  }
+  class CertificateNotEligibleException {
+    +httpStatus() int = 422
+    +code() String = CERTIFICATE_NOT_ELIGIBLE
+  }
+  class DataStoreException {
+    +httpStatus() int = 503
+    +code() String = DATA_STORE
+  }
+  class DuplicateMembershipException {
+    +httpStatus() int = 409
+    +code() String = DUPLICATE_MEMBERSHIP
+  }
+  class ForbiddenException {
+    +httpStatus() int = 403
+    +code() String = ACCESS_DENIED
+  }
+  class InvalidInputException {
+    -String field
+    +httpStatus() int = 400
+    +code() String = INVALID_INPUT
+    +field() String = field
+  }
+  class InvalidMessageException {
+    +code() String = INVALID_MESSAGE
+  }
+  class InvalidPasswordException {
+    +code() String = INVALID_PASSWORD
+  }
+  class InvalidProfileException {
+    +code() String = INVALID_PROFILE
+  }
+  class NotFoundException {
+    +httpStatus() int = 404
+    +code() String = NOT_FOUND
+  }
+  class RoomAccessException {
+    +httpStatus() int = 403
+    +code() String = ROOM_ACCESS
+  }
+  class StorageUnavailableException {
+    +httpStatus() int = 503
+    +code() String = STORAGE_UNAVAILABLE
+  }
+  class TooManyAttemptsException {
+    +httpStatus() int = 429
+    +code() String = TOO_MANY_ATTEMPTS
+  }
+  class RuntimeException["RuntimeException (Java)"] {
+  }
+  RuntimeException <|-- ApiException
+  InvalidInputException <|-- AuthenticationException
+  InvalidInputException <|-- CertificateNotEligibleException
+  ApiException <|-- DataStoreException
+  InvalidInputException <|-- DuplicateMembershipException
+  ApiException <|-- ForbiddenException
+  ApiException <|-- InvalidInputException
+  InvalidInputException <|-- InvalidMessageException
+  InvalidInputException <|-- InvalidPasswordException
+  InvalidInputException <|-- InvalidProfileException
+  ApiException <|-- NotFoundException
+  InvalidInputException <|-- RoomAccessException
+  ApiException <|-- StorageUnavailableException
+  ApiException <|-- TooManyAttemptsException

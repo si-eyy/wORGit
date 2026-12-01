@@ -1,0 +1,244 @@
+---
+title: wORGit v5 - persistence (repository interfaces and their JDBC / Supabase implementations)
+---
+classDiagram
+direction LR
+  class AchievementRepository {
+    <<interface>>
+    +achievementsOf(String studentId) List~EventRows.EarnedAchievement~
+    +insertAchievement(String studentId, String title, LocalDate dateEarned) boolean
+  }
+  class JdbcAchievementRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class ApplicationRepository {
+    <<interface>>
+    +hasPendingApplication(String studentId, UUID orgId) boolean
+    +insertApplication(String studentId, UUID orgId, LocalDate dateApplied) UUID
+    +findApplication(UUID applicationId) Optional~Rows.Application~
+    +decideApplication(UUID applicationId, ApplicationStatus newStatus) boolean
+    +listApplications(ApplicationStatus status, Set~UUID~ onlyOrgIds, UUID orgFilter) List~Rows.Application~
+    +countApplications(Set~UUID~ onlyOrgIds, UUID orgFilter) Map~ApplicationStatus,Integer~
+    +listApplicationsOf(String studentId) List~Rows.Application~
+  }
+  class JdbcApplicationRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class AvatarRepository {
+    <<interface>>
+    +options() List~AvatarRows.AvatarOption~
+    +findOption(String avatarId) Optional~AvatarRows.AvatarOption~
+    +findState(String userId) Optional~AvatarRows.AvatarState~
+    +updateAvatar(String userId, String avatarId) void
+    +updateGender(String userId, Gender gender) void
+    +markNoticeSent(String userId) boolean
+  }
+  class JdbcAvatarRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class CertificateRepository {
+    <<interface>>
+    +findCertificate(String certificateId) Optional~EventRows.CertificateRow~
+    +insertCertificate(String studentId, UUID eventId, String eventTitle, CertificateType type, LocalDate issued) String
+    +certificatesOf(String studentId) List~EventRows.CertificateRow~
+    +certificateCount(UUID eventId) int
+  }
+  class JdbcCertificateRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class ChatRepository {
+    <<interface>>
+    +findRoom(UUID roomId) Optional~PeopleRows.Room~
+    +studentRooms(String studentId) List~PeopleRows.RoomListing~
+    +moderationRooms(boolean includeCampusRooms, Set~UUID~ orgScope) List~PeopleRows.RoomListing~
+    +messages(UUID roomId, Long beforeId, Long afterId, int limit) List~PeopleRows.ChatMessage~
+    +insertMessage(UUID roomId, String senderId, String senderName, String message) PeopleRows.ChatMessage
+    +findMessage(long messageId) Optional~PeopleRows.ChatMessage~
+    +deleteMessage(long messageId) boolean
+  }
+  class JdbcChatRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class EventAdminRepository {
+    <<interface>>
+    +listEvents(Set~UUID~ scope, UUID orgFilter) List~EventRows.EventListRow~
+    +findEvent(UUID eventId) Optional~EventRows.EventInfo~
+    +insertEvent(UUID orgId, String title, LocalDate eventDate, String description) UUID
+    +deleteEvent(UUID eventId) void
+    +participants(UUID eventId) List~EventRows.Participant~
+    +addParticipant(UUID eventId, String studentId, EventRole role) void
+    +removeParticipant(UUID eventId, String studentId) boolean
+    +setAttended(UUID eventId, String studentId, boolean attended) void
+    +attendedEventCount(String studentId) int
+    +joinedEvents(String studentId) List~EventRows.JoinedEvent~
+    +upcomingEventsOfMember(String studentId, LocalDate from, int limit) List~EventRows.UpcomingEvent~
+  }
+  class JdbcEventAdminRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class EventRepository {
+    <<interface>>
+    +upcomingEvents(UUID orgId, LocalDate from) List~Rows.Event~
+  }
+  class JdbcEventRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class MembershipRepository {
+    <<interface>>
+    +isMember(String studentId, UUID orgId) boolean
+    +memberOrgIds(String studentId) Set~UUID~
+    +addMember(UUID orgId, String studentId, LocalDate joinedOn) void
+    +removeMember(UUID orgId, String studentId) boolean
+    +listMembers(UUID orgId, String search) List~Rows.Member~
+  }
+  class JdbcMembershipRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class NotificationRepository {
+    <<interface>>
+    +insertNotification(String recipientId, NotificationType type, String message) void
+    +listNotifications(String recipientId, int limit) List~PeopleRows.Notification~
+    +unreadCount(String recipientId) int
+    +markRead(UUID notificationId, String recipientId) boolean
+  }
+  class JdbcNotificationRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class OrganizationRepository {
+    <<interface>>
+    +searchOrganizations(String text, String category, Set~UUID~ onlyOrgIds) List~OrgSummary~
+    +findOrganization(UUID orgId) Optional~Organization~
+    +insertOrganization(OrgInput input) UUID
+    +updateOrganization(UUID orgId, OrgInput input) void
+    +updateImage(UUID orgId, ImageSlot slot, String url) void
+    +organizationNameTaken(String name, UUID exceptOrgId) boolean
+    +allowedInterests() Set~String~
+    +organizationRoomId(UUID orgId) Optional~UUID~
+    +removalImpact(UUID orgId) Rows.RemovalImpact
+    +deleteOrganization(UUID orgId) void
+  }
+  class JdbcOrganizationRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class PaymentRepository {
+    <<interface>>
+    +hasPaymentRecord(String studentId, UUID orgId) boolean
+    +insertPayment(String studentId, UUID orgId, BigDecimal amount, LocalDate datePaid, PaymentStatus status) void
+    +findUnpaidPaymentId(String studentId, UUID orgId) Optional~UUID~
+    +findPayment(UUID paymentId) Optional~Rows.Payment~
+    +settlePayment(UUID paymentId, BigDecimal amount, LocalDate datePaid) boolean
+    +listPayments(Set~UUID~ onlyOrgIds, UUID orgFilter) List~Rows.Payment~
+    +feeStatusByStudent(UUID orgId) Map~String,FeeStatus~
+    +feeStatusOf(String studentId, UUID orgId) FeeStatus
+  }
+  class JdbcPaymentRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class PeerRepository {
+    <<interface>>
+    +peerCandidates(String studentId) List~PeopleRows.PeerCandidate~
+    +isConnected(String studentA, String studentB) boolean
+    +insertConnection(String fromStudent, String toStudent) void
+    +peerRoomId(String studentA, String studentB) Optional~UUID~
+  }
+  class JdbcPeerRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class ProfileRepository {
+    <<interface>>
+    +findStudentProfile(String studentId) Optional~PeopleRows.StudentProfile~
+    +updateStudentProfile(String studentId, String displayName, String bio, boolean visibleInMatching) void
+    +replaceStudentInterests(String studentId, Set~String~ interests) void
+    +updateDisplayName(String userId, String displayName) void
+    +updatePasswordHash(String userId, String passwordHash) void
+  }
+  class JdbcProfileRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class StatsRepository {
+    <<interface>>
+    +studentStats(String studentId, LocalDate upTo) EventRows.StudentStats
+    +dailyActivity(String studentId, LocalDate from, LocalDate to, ZoneId zone) List~EventRows.DailyActivity~
+    +campusTotals() EventRows.CampusTotals
+    +membersPerOrganization(Set~UUID~ scope) List~EventRows.OrgCount~
+    +pendingApplications(Set~UUID~ scope) int
+    +unpaidFees(Set~UUID~ scope) int
+    +eventsBetween(Set~UUID~ scope, LocalDate from, LocalDate to) int
+    +searchStudents(String text, Set~UUID~ scope, int limit) List~EventRows.StudentRef~
+    +isMemberOfAny(String studentId, Set~UUID~ orgIds) boolean
+  }
+  class JdbcStatsRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class UserRepository {
+    <<interface>>
+    +findById(String userId) Optional~UserAccount~
+    +adminIdsManaging(UUID orgId, Role role) List~String~
+  }
+  class JdbcUserRepository {
+    <<repository>>
+    -JdbcClient jdbc
+  }
+  class ImageStorage {
+    <<interface>>
+    +isConfigured() boolean
+    +upload(String path, byte[] content, String contentType) String
+    +deleteByUrl(String publicUrl) void
+  }
+  class SupabaseImageStorage {
+    <<component>>
+    -String base
+    -String key
+    -String bucket
+    -HttpClient http
+    +isConfigured() boolean
+    +upload(String path, byte[] content, String contentType) String
+    +deleteByUrl(String publicUrl) void
+    ~publicPrefix() String
+    -authorized(HttpRequest.Builder builder) HttpRequest.Builder
+    -trimSlash(String url)$ String
+  }
+  class StorageProperties {
+    <<record>>
+    -String url
+    -String serviceKey
+    -String bucket
+  }
+  class SqlUtil {
+    <<utility>>
+    ~escapeLike(String s)$ String
+    ~likePattern(String text)$ String
+  }
+  AchievementRepository <|.. JdbcAchievementRepository
+  ApplicationRepository <|.. JdbcApplicationRepository
+  AvatarRepository <|.. JdbcAvatarRepository
+  CertificateRepository <|.. JdbcCertificateRepository
+  ChatRepository <|.. JdbcChatRepository
+  EventAdminRepository <|.. JdbcEventAdminRepository
+  EventRepository <|.. JdbcEventRepository
+  MembershipRepository <|.. JdbcMembershipRepository
+  NotificationRepository <|.. JdbcNotificationRepository
+  OrganizationRepository <|.. JdbcOrganizationRepository
+  PaymentRepository <|.. JdbcPaymentRepository
+  PeerRepository <|.. JdbcPeerRepository
+  ProfileRepository <|.. JdbcProfileRepository
+  StatsRepository <|.. JdbcStatsRepository
+  UserRepository <|.. JdbcUserRepository
+  ImageStorage <|.. SupabaseImageStorage
+  SupabaseImageStorage --> StorageProperties : configured by
+  JdbcOrganizationRepository ..> SqlUtil
+  JdbcStatsRepository ..> SqlUtil
