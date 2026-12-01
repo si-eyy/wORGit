@@ -25,19 +25,21 @@ Built by **Team 13, TriCatchers**
 
 ## Table of contents
 
-1. [Project overview](#-project-overview)
-2. [Features](#-features)
-3. [OOP principles applied](#-oop-principles-applied)
-4. [Project structure and UML](#-project-structure-and-uml)
-5. [How to run the program](#-how-to-run-the-program)
-6. [Screenshots and highlights](#-screenshots-and-highlights)
-7. [Team members](#-team-members)
-8. [Thank you](#-thank-you)
-9. [Acknowledgment](#-acknowledgment)
+1. [Project overview](#overview)
+2. [Features](#features)
+3. [OOP principles applied](#oop-principles)
+4. [Project structure and UML](#structure-and-uml)
+5. [How to run the program](#how-to-run)
+6. [Screenshots and highlights](#screenshots)
+7. [Team members](#team-members)
+8. [Thank you](#thank-you)
+9. [Acknowledgment](#acknowledgment)
 
 ---
 
-## 🌱 Project overview
+<a id="overview"></a>
+
+## <img src="frontend/assets/icons/overview.png" width="36" align="absmiddle" alt="" /> Project overview
 
 Joining an organization is one of the best ways to grow in college, but most students never get past the
 first step. They don't know which org fits them, they don't know anyone inside, and starting a conversation
@@ -65,50 +67,54 @@ and each role sees only the screens and data it is allowed to see.
 
 ---
 
-## ✨ Features
+<a id="features"></a>
+
+## <img src="frontend/assets/icons/features.png" width="36" align="absmiddle" alt="" /> Features
 
 ### For students
 
 | Feature | What it does |
 |---|---|
-| 🏠 **Dashboard** | Engagement score, participation rate, weekly activity chart, the next badge, upcoming events of my orgs and the latest notifications. |
-| 🔎 **Organizations** | Search and filter by category. Join right away, or apply when the org needs approval. Track *My organizations* and *My applications*. |
-| 🤝 **Peer Matching** | Students ranked by how many interests they share with you. Connect with one tap and a private room opens. |
-| 💬 **Chats** | The campus Lobby, interest rooms, a room for each of my organizations and direct messages. Messages are 1 to 300 characters. |
-| 📈 **My Engagement Report** | Stats, achievements (*First Event*, *5 Events Attended*, *10 Events Attended*), events joined and certificates earned. |
-| 📜 **Certificates** | Printable Certificate of Participation or Certificate of Appreciation (for organizers), each with its own ID. |
-| 🙂 **My Profile** | Display name, bio, five interest chips, matching visibility, password change and a freely chosen avatar. |
-| 🔔 **Notifications** | Application results, new events, certificates, membership changes and more. |
+| <img src="frontend/assets/icons/dashboard.png" width="28" align="absmiddle" alt="" /> **Dashboard** | Engagement score, participation rate, weekly activity chart, the next badge, upcoming events of my orgs and the latest notifications. |
+| <img src="frontend/assets/icons/organizations.png" width="28" align="absmiddle" alt="" /> **Organizations** | Search and filter by category. Join right away, or apply when the org needs approval. Track *My organizations* and *My applications*. |
+| <img src="frontend/assets/icons/peers.png" width="28" align="absmiddle" alt="" /> **Peer Matching** | Students ranked by how many interests they share with you. Connect with one tap and a private room opens. |
+| <img src="frontend/assets/icons/chats.png" width="28" align="absmiddle" alt="" /> **Chats** | The campus Lobby, interest rooms, a room for each of my organizations and direct messages. Messages are 1 to 300 characters. |
+| <img src="frontend/assets/icons/report.png" width="28" align="absmiddle" alt="" /> **My Engagement Report** | Stats, achievements (*First Event*, *5 Events Attended*, *10 Events Attended*), events joined and certificates earned. |
+| <img src="frontend/assets/icons/certificates.png" width="28" align="absmiddle" alt="" /> **Certificates** | Printable Certificate of Participation or Certificate of Appreciation (for organizers), each with its own ID. |
+| <img src="frontend/assets/icons/profile.png" width="28" align="absmiddle" alt="" /> **My Profile** | Display name, bio, five interest chips, matching visibility, password change and a freely chosen avatar. |
+| <img src="frontend/assets/icons/notifications.png" width="28" align="absmiddle" alt="" /> **Notifications** | Application results, new events, certificates, membership changes and more. |
 
 ### For staff
 
 | Feature | System Admin | Facilitator | Adviser |
 |---|:---:|:---:|:---:|
-| Dashboard with totals and the tiles that need attention | ✅ | ✅ | ✅ (read only) |
-| Create, edit and remove organizations, with logo and cover upload | ✅ all fields | ✅ profile content of own org | 👀 |
-| Members list and removing a member (with an optional reason) | ✅ | 👀 | 👀 |
-| Review applications | ✅ | ✅ own org | 👀 |
-| Record payments and mark them paid | ✅ | ✅ own org | 👀 |
-| Student Summary page | ✅ | ✅ own students | ✅ |
-| Chat Moderation (read and delete messages) | ✅ | ✅ own org rooms | |
-| Events: create, generate participants, mark attendance, issue certificates | ✅ | ✅ own org | |
-| Notifications | | ✅ | ✅ |
+| Dashboard with totals and the tiles that need attention | ✔ | ✔ | ✔ (read only) |
+| Create, edit and remove organizations, with logo and cover upload | ✔ all fields | ✔ profile content of own org | view |
+| Members list and removing a member (with an optional reason) | ✔ | view | view |
+| Review applications | ✔ | ✔ own org | view |
+| Record payments and mark them paid | ✔ | ✔ own org | view |
+| Student Summary page | ✔ | ✔ own students | ✔ |
+| Chat Moderation (read and delete messages) | ✔ | ✔ own org rooms | |
+| Events: create, generate participants, mark attendance, issue certificates | ✔ | ✔ own org | |
+| Notifications | | ✔ | ✔ |
 
-✅ can act · 👀 can view
+✔ can act · view = can see it but not change it
 
 ### Under the hood
 
-* 🔐 **Secure login**: BCrypt passwords, an 8 hour JWT, and a lock after 5 failed tries in 15 minutes.
-* 🛡️ **Permissions on every request**: role and organization scope are read from the database each time, not
+* <img src="frontend/assets/icons/locked.png" width="24" align="absmiddle" alt="" /> **Secure login**: BCrypt passwords, an 8 hour JWT, and a lock after 5 failed tries in 15 minutes.
+* <img src="frontend/assets/icons/moderation.png" width="24" align="absmiddle" alt="" /> **Permissions on every request**: role and organization scope are read from the database each time, not
   trusted from the token.
-* 🧭 **One error shape**: every failure becomes the same JSON (`status`, `code`, `message`, `field`, `timestamp`) and the
+* <img src="frontend/assets/icons/error-shape.png" width="24" align="absmiddle" alt="" /> **One error shape**: every failure becomes the same JSON (`status`, `code`, `message`, `field`, `timestamp`) and the
   app turns it into the right screen: Access denied, Invalid request, Service error or Not found.
-* 📱 **Responsive**: all 29 screens were checked from 320 px phones up to 1920 px monitors.
-* 🎨 **Lavender look**: Nunito font, soft "clay" cards, a light sidebar with your avatar, and a cheering "w" logo.
+* <img src="frontend/assets/icons/devices.png" width="24" align="absmiddle" alt="" /> **Responsive**: all 29 screens were checked from 320 px phones up to 1920 px monitors.
+* <img src="frontend/assets/icons/palette.png" width="24" align="absmiddle" alt="" /> **Lavender look**: Nunito font, soft "clay" cards, a light sidebar with your avatar, and a cheering "w" logo.
 
 ---
 
-## 🧱 OOP principles applied
+<a id="oop-principles"></a>
+
+## <img src="frontend/assets/icons/oop.png" width="36" align="absmiddle" alt="" /> OOP principles applied
 
 wORGit is a Java project first. The four pillars are not just in the diagram; they hold the backend together.
 
@@ -230,7 +236,9 @@ wORGit is a Java project first. The four pillars are not just in the diagram; th
 
 ---
 
-## 🗂️ Project structure and UML
+<a id="structure-and-uml"></a>
+
+## <img src="frontend/assets/icons/structure.png" width="36" align="absmiddle" alt="" /> Project structure and UML
 
 ```text
 wORGit/
@@ -279,10 +287,10 @@ wORGit/
 
 ```mermaid
 flowchart LR
-    A["📱 Expo app<br/>web · iOS · Android"] -->|HTTPS + JWT| B["🛡️ JwtAuthFilter<br/>SecurityConfig"]
-    B --> C["🌐 Controller<br/>(web)"]
-    C --> D["⚙️ Service<br/>(rules + Permissions)"]
-    D --> E["🗄️ Repository interface"]
+    A["Expo app<br/>web · iOS · Android"] -->|HTTPS + JWT| B["JwtAuthFilter<br/>SecurityConfig"]
+    B --> C["Controller<br/>(web)"]
+    C --> D["Service<br/>(rules + Permissions)"]
+    D --> E["Repository interface"]
     E --> F["JdbcClient impl"]
     F --> G[("Supabase<br/>PostgreSQL")]
     D --> H["ImageStorage"] --> I[("Supabase Storage<br/>org-media")]
@@ -346,7 +354,9 @@ Files in [`docs/uml`](docs/uml):
 
 ---
 
-## 🚀 How to run the program
+<a id="how-to-run"></a>
+
+## <img src="frontend/assets/icons/run.png" width="36" align="absmiddle" alt="" /> How to run the program
 
 ### What you need
 
@@ -420,7 +430,9 @@ variables and the Supabase pooler settings.
 
 ---
 
-## 📸 Screenshots and highlights
+<a id="screenshots"></a>
+
+## <img src="frontend/assets/icons/screenshots.png" width="36" align="absmiddle" alt="" /> Screenshots and highlights
 
 ### First impressions
 
@@ -459,17 +471,19 @@ variables and the Supabase pooler settings.
 
 ### Highlights
 
-* 🧩 **29 screens, 4 roles, 1 codebase** for web, iOS and Android.
-* 🧪 **Tested both ways**: backend unit tests cover every rule and message of the spec, and the app has its own
+* <img src="frontend/assets/icons/devices.png" width="24" align="absmiddle" alt="" /> **29 screens, 4 roles, 1 codebase** for web, iOS and Android.
+* <img src="frontend/assets/icons/applications.png" width="24" align="absmiddle" alt="" /> **Tested both ways**: backend unit tests cover every rule and message of the spec, and the app has its own
   Jest suite.
-* 🔒 **Nothing leaks across roles**: a Facilitator only ever sees their own organization's members, payments,
+* <img src="frontend/assets/icons/moderation.png" width="24" align="absmiddle" alt="" /> **Nothing leaks across roles**: a Facilitator only ever sees their own organization's members, payments,
   rooms and events.
-* 🏅 **Engagement you can see**: score = organizations × 10 + messages × 2 + peers × 5, plus badges at 1, 5 and
+* <img src="frontend/assets/icons/achievements.png" width="24" align="absmiddle" alt="" /> **Engagement you can see**: score = organizations × 10 + messages × 2 + peers × 5, plus badges at 1, 5 and
   10 events attended.
 
 ---
 
-## 👥 Team members
+<a id="team-members"></a>
+
+## <img src="frontend/assets/icons/peers.png" width="36" align="absmiddle" alt="" /> Team members
 
 <div align="center">
 <p><b>Team 13 · TriCatchers</b></p>
@@ -508,7 +522,9 @@ variables and the Supabase pooler settings.
 
 ---
 
-## 💜 Thank you
+<a id="thank-you"></a>
+
+## <img src="frontend/assets/icons/heart.png" width="36" align="absmiddle" alt="" /> Thank you
 
 Thank you for taking the time to look through wORGit!
 
@@ -517,16 +533,32 @@ Answering it taught us far more than Java syntax. We learned to turn a real camp
 interfaces and rules, to argue about where a method belongs, and to rewrite a diagram when the code proved us
 wrong. Every abstract class and every interface in here was a small decision we made together.
 
-If wORGit helps even one shy freshman send their first message in the Lobby, it was worth every late night. 💬
+If wORGit helps even one shy freshman send their first message in the Lobby, it was worth every late night. <img src="frontend/assets/icons/chats.png" width="24" align="absmiddle" alt="" />
 
 ---
 
-## 🙏 Acknowledgment
+<a id="acknowledgment"></a>
 
-We are grateful to:
+## <img src="frontend/assets/icons/thanks.png" width="36" align="absmiddle" alt="" /> Acknowledgment
 
-* **Our OOP 101 instructor**, for the guidance, the patience with our questions and the push to apply OOP to a
-  real problem instead of a toy one.
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="200"><img src="docs/instructor/ma_am-fatima.png" width="180" alt="Avatar of our instructor, Fatima Marie P. Agdon, MSCS" /></td>
+    <td align="center" width="340"><img src="docs/instructor/prof-namecard.png" width="320" alt="Name card of Fatima Marie P. Agdon, MSCS" /></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>Fatima Marie P. Agdon, MSCS</b><br/><sub>Our OOP 101 Instructor</sub></td>
+  </tr>
+</table>
+</div>
+
+Our biggest thank you goes to **Ma'am Fatima Marie P. Agdon, MSCS**, our OOP 101 instructor. Thank you for
+the guidance, the patience with our endless questions, and the push to apply OOP to a real problem instead of a
+toy one. wORGit started as a lab activity in your class, and it grew because you believed it could.
+
+We are also grateful to:
+
 * **Batangas State University, The National Engineering University, Alangilan Campus**, and the
   **College of Informatics and Computing Sciences**, for the space to learn and build.
 * **Our classmates and the student organizations** who shared how they actually find orgs and manage members.
@@ -539,5 +571,5 @@ We are grateful to:
 <div align="center">
 <br/>
 <img src="docs/brand/icon.png" width="56" alt="wORGit" /><br/>
-<sub>Made with 💜 by TriCatchers · BatStateU Alangilan · 2026</sub>
+<sub>Made with <img src="frontend/assets/icons/heart.png" width="16" align="absmiddle" alt="love" /> by TriCatchers · BatStateU Alangilan · 2026</sub>
 </div>
